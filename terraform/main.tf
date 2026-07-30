@@ -37,15 +37,16 @@ module "ecr" {
   source       = "./modules/ecr"
   project_name = var.project_name
   environment  = var.environment
+  kms_key_arn  = module.kms.kms_key_arn
   repositories = [
-    "frontend",
-    "api-gateway",
-    "auth-service",
-    "patient-service",
-    "doctor-service",
-    "appointment-service",
-    "billing-service",
-    "notification-service"
+    "healthcare/auth-service",
+    "healthcare/patient-service",
+    "healthcare/doctor-service",
+    "healthcare/appointment-service",
+    "healthcare/billing-service",
+    "healthcare/notification-service",
+    "healthcare/api-gateway",
+    "healthcare/frontend"
   ]
 }
 
