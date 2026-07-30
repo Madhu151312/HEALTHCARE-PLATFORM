@@ -1,0 +1,8 @@
+.terraform/
+terraform.tfstate*
+.terraform.lock.hcl
+node_modules/
+.env
+*.pem
+dist/
+coverage/

@@ -1,0 +1,31 @@
+services:
+  medicare-api:
+    build: ./backend/medicare-api
+    env_file: ./backend/medicare-api/.env
+    ports:
+      - "8080:8080"
+    volumes:
+      - medicare-data:/app/data
+    restart: unless-stopped
+  # These service boundaries are intentionally present for the incremental migration.
+  # Move domain routes from medicare-api into each service before enabling its container.
+  auth-service:
+    build: ./backend/auth-service
+    profiles: [microservices]
+  appointment-service:
+    build: ./backend/appointment-service
+    profiles: [microservices]
+  billing-service:
+    build: ./backend/billing-service
+    profiles: [microservices]
+  doctor-service:
+    build: ./backend/doctor-service
+    profiles: [microservices]
+  notification-service:
+    build: ./backend/notification-service
+    profiles: [microservices]
+  patient-service:
+    build: ./backend/patient-service
+    profiles: [microservices]
+volumes:
+  medicare-data:
