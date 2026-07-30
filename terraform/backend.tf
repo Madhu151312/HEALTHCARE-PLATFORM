@@ -7,3 +7,13 @@ terraform {
     encrypt        = true
   }
 }
+
+terraform {
+  backend "s3" {
+    bucket         = "healthcare-dev-terraform-state"
+    key            = "platform/terraform.tfstate"
+    region         = "ap-south-1"
+    dynamodb_table = "healthcare-dev-terraform-lock"
+    encrypt        = true
+  }
+}

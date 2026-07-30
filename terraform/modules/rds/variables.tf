@@ -17,3 +17,12 @@ variable "private_subnet_ids" {
 variable "kms_key_arn" {
   type = string
 }
+
+variable "db_username" {
+  type = string
+}
+
+variable "db_password" {
+  type      = string
+  sensitive = true
+}
