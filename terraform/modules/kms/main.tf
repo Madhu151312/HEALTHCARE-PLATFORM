@@ -1,7 +1,7 @@
 resource "aws_kms_key" "healthcare" {
-  description = "Healthcare Platform KMS Key"
+  description             = "Healthcare Platform KMS Key"
   deletion_window_in_days = 30
-  enable_key_rotation = true
+  enable_key_rotation     = true
   tags = merge(
     local.common_tags,
     {
@@ -11,7 +11,7 @@ resource "aws_kms_key" "healthcare" {
 }
 
 resource "aws_kms_alias" "healthcare" {
-  name = "alias/${local.name}"
+  name          = "alias/${local.name}"
   target_key_id = aws_kms_key.healthcare.key_id
 }
 
