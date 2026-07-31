@@ -1,7 +1,7 @@
 resource "aws_secretsmanager_secret" "healthcare_application" {
   name                    = "${var.project_name}-${var.environment}-application"
   description             = "Healthcare platform application secrets"
-  kms_key_id              = var.kms_key_arn
+  kms_key_id              = null
   recovery_window_in_days = 7
   tags                    = local.common_tags
 }

@@ -1,14 +1,21 @@
 apiVersion: apps/v1
 kind: Deployment
+
 metadata:
   name: appointment
   namespace: healthcare
+  labels:
+    app: appointment
+
 spec:
-  replicas: 3
+  replicas: 2
 
   selector:
     matchLabels:
       app: appointment
+
+  strategy:
+    type: RollingUpdate
 
   template:
     metadata:
@@ -18,19 +25,40 @@ spec:
     spec:
       containers:
         - name: appointment
+
           image: 797111435113.dkr.ecr.ap-south-1.amazonaws.com/appointment:latest
+
           imagePullPolicy: Always
+
           ports:
             - containerPort: 8080
+
           envFrom:
             - configMapRef:
                 name: healthcare-config
+
             - secretRef:
                 name: healthcare-secret
+
           resources:
             requests:
-              cpu: 250m
-              memory: 512Mi
+              cpu: 200m
+              memory: 256Mi
+
             limits:
               cpu: 500m
-              memory: 1Gi
+              memory: 512Mi
+
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 60
+            periodSeconds: 20

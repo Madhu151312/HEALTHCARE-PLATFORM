@@ -9,7 +9,6 @@ locals {
     "audit",
     "eks",
     "jenkins",
-    "alb",
     "rds"
   ]
 }

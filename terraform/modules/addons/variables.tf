@@ -6,7 +6,12 @@ variable "cluster_endpoint" {
   type = string
 }
 
-variable "cluster_ca_certificate" {
+variable "cluster_ca" {
+  type = string
+}
+
+
+variable "alb_irsa_role_arn" {
   type = string
 }
 
@@ -22,9 +27,7 @@ variable "aws_region" {
   type = string
 }
 
-variable "alb_irsa_role_arn" {
-  type = string
-}
+
 
 variable "cluster_autoscaler_role_arn" {
   type = string

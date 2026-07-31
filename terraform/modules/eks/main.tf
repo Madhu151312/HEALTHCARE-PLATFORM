@@ -25,10 +25,7 @@ module "healthcare_eks" {
   create_cloudwatch_log_group            = true
   cloudwatch_log_group_retention_in_days = 30
 
-  encryption_config = {
-    resources        = ["secrets"]
-    provider_key_arn = var.kms_key_arn
-  }
+
   enable_irsa             = true
   eks_managed_node_groups = local.managed_node_groups
   addons                  = local.eks_addons

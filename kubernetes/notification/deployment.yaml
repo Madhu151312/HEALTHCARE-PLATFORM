@@ -4,25 +4,65 @@ kind: Deployment
 metadata:
   name: notification
   namespace: healthcare
+  labels:
+    app: notification
 
 spec:
   replicas: 2
+
   selector:
     matchLabels:
       app: notification
+
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+
   template:
     metadata:
       labels:
         app: notification
+
     spec:
       containers:
         - name: notification
+
           image: 797111435113.dkr.ecr.ap-south-1.amazonaws.com/notification:latest
+
           imagePullPolicy: Always
+
           ports:
-            - containerPort: 8080
+            - name: http
+              containerPort: 8080
+
           envFrom:
             - configMapRef:
                 name: healthcare-config
+
             - secretRef:
                 name: healthcare-secret
+
+          resources:
+            requests:
+              cpu: 150m
+              memory: 256Mi
+
+            limits:
+              cpu: 500m
+              memory: 512Mi
+
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 10
+
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            initialDelaySeconds: 60
+            periodSeconds: 20

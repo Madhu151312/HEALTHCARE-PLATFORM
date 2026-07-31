@@ -25,11 +25,11 @@ module "s3" {
   environment  = var.environment
   kms_key_arn  = module.kms.kms_key_arn
   buckets = [
-    "healthcare-tf-state",
-    "healthcare-artifacts",
-    "healthcare-backups",
-    "healthcare-medical-reports",
-    "healthcare-audit"
+    "healthcare-tf-state-${data.aws_caller_identity.current.account_id}",
+    "healthcare-artifacts-${data.aws_caller_identity.current.account_id}",
+    "healthcare-backups-${data.aws_caller_identity.current.account_id}",
+    "healthcare-medical-reports-${data.aws_caller_identity.current.account_id}",
+    "healthcare-audit-${data.aws_caller_identity.current.account_id}"
   ]
 }
 
@@ -72,6 +72,7 @@ module "eks" {
   kms_key_arn          = module.kms.kms_key_arn
   eks_cluster_role_arn = module.iam.eks_cluster_role_arn
   eks_node_role_arn    = module.iam.eks_node_role_arn
+  ebs_csi_role_arn     = module.irsa.ebs_csi_role_arn
   cluster_version      = "1.33"
 }
 
@@ -101,18 +102,21 @@ module "addons" {
   source                      = "./modules/addons"
   cluster_name                = module.eks.cluster_name
   cluster_endpoint            = module.eks.cluster_endpoint
-  cluster_ca_certificate      = module.eks.cluster_certificate_authority_data
+  cluster_ca                  = module.eks.cluster_certificate_authority_data
   cluster_token               = data.aws_eks_cluster_auth.healthcare.token
   aws_region                  = var.aws_region
   vpc_id                      = module.vpc.vpc_id
-  alb_irsa_role_arn           = module.irsa.alb_role_arn
   external_dns_role_arn       = module.irsa.external_dns_role_arn
   cluster_autoscaler_role_arn = module.irsa.cluster_autoscaler_role_arn
+  alb_irsa_role_arn           = module.irsa.alb_role_arn
+
 }
 
 data "aws_eks_cluster_auth" "healthcare" {
   name = module.eks.cluster_name
 }
+
+data "aws_caller_identity" "current" {}
 
 module "redis" {
   source             = "./modules/redis"
@@ -123,37 +127,6 @@ module "redis" {
   redis_auth_token   = var.redis_auth_token
 }
 
-module "alb" {
-  source       = "./modules/alb"
-  project_name = var.project_name
-  environment  = var.environment
-  vpc_id       = module.vpc.vpc_id
-}
-
-module "acm" {
-  source         = "./modules/acm"
-  project_name   = var.project_name
-  environment    = var.environment
-  domain_name    = var.domain_name
-  hosted_zone_id = module.route53.hosted_zone_id
-}
-
-module "route53" {
-  source       = "./modules/route53"
-  project_name = var.project_name
-  environment  = var.environment
-
-  domain_name  = var.domain_name
-  alb_dns_name = module.alb.alb_dns_name
-  alb_zone_id  = module.alb.alb_zone_id
-}
-
-module "waf" {
-  source       = "./modules/waf"
-  project_name = var.project_name
-  environment  = var.environment
-  alb_arn      = module.alb.alb_arn
-}
 
 module "secrets_manager" {
   source       = "./modules/secrets-manager"

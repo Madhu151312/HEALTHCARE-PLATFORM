@@ -7,6 +7,3 @@ output "eks_node_sg" {
 output "postgres_sg" {
   value = aws_security_group.postgres.id
 }
-output "alb_sg" {
-  value = aws_security_group.alb.id
-}

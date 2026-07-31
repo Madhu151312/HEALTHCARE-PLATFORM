@@ -7,7 +7,7 @@ resource "aws_db_instance" "healthcare_postgres" {
   max_allocated_storage = 500
   storage_type          = "gp3"
   storage_encrypted     = true
-  kms_key_id            = var.kms_key_arn
+  kms_key_id            = null
   username              = var.db_username
   password              = var.db_password
   db_subnet_group_name  = aws_db_subnet_group.healthcare_db_subnet_group.name

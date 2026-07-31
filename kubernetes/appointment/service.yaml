@@ -4,11 +4,16 @@ kind: Service
 metadata:
   name: appointment
   namespace: healthcare
+  labels:
+    app: appointment
 
 spec:
   selector:
     app: appointment
+
   ports:
-    - port: 80
+    - name: http
+      port: 80
       targetPort: 8080
+
   type: ClusterIP

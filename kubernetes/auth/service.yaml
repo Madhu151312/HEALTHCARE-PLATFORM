@@ -1,12 +1,19 @@
 apiVersion: v1
 kind: Service
+
 metadata:
   name: auth
   namespace: healthcare
+  labels:
+    app: auth
+
 spec:
   selector:
     app: auth
+
   ports:
-    - port: 80
+    - name: http
+      port: 80
       targetPort: 8080
+
   type: ClusterIP

@@ -30,3 +30,7 @@ variable "eks_cluster_role_arn" {
 variable "eks_node_role_arn" {
   type = string
 }
+
+variable "ebs_csi_role_arn" {
+  type = string
+}

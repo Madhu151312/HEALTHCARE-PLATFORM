@@ -1,0 +1,24 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+
+metadata:
+  name: auth-network-policy
+  namespace: healthcare
+
+spec:
+  podSelector:
+    matchLabels:
+      app: auth
+
+  policyTypes:
+    - Ingress
+    - Egress
+
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: gateway
+
+  egress:
+    - {}

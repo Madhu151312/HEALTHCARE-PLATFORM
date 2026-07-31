@@ -7,29 +7,30 @@ resource "helm_release" "healthcare_external_dns" {
 
   timeout = 900
 
-  set {
+  set = [{
     name  = "provider"
     value = "aws"
-  }
+    }
 
-  set {
-    name  = "aws.region"
-    value = var.aws_region
-  }
+    , {
+      name  = "aws.region"
+      value = var.aws_region
+    }
 
-  set {
-    name  = "serviceAccount.create"
-    value = "true"
-  }
+    , {
+      name  = "serviceAccount.create"
+      value = "true"
+    }
 
-  set {
-    name  = "serviceAccount.name"
-    value = "external-dns"
-  }
+    , {
+      name  = "serviceAccount.name"
+      value = "external-dns"
+    }
 
-  set {
-    name  = "serviceAccount.annotations.eks\\.amazonaws\\.com/role-arn"
-    value = var.external_dns_role_arn
-  }
+    , {
+      name  = "serviceAccount.annotations.eks\\.amazonaws\\.com/role-arn"
+      value = var.external_dns_role_arn
+    }
+  ]
 
 }

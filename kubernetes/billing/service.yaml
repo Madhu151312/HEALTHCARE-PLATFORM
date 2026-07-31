@@ -4,11 +4,16 @@ kind: Service
 metadata:
   name: billing
   namespace: healthcare
+  labels:
+    app: billing
 
 spec:
   selector:
     app: billing
+
   ports:
-    - port: 80
-      targetPort: 8080
+    - name: http
+      port: 80
+      targetPort: http
+
   type: ClusterIP

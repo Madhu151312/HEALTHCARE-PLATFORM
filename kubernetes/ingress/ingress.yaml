@@ -3,7 +3,6 @@ kind: Ingress
 
 metadata:
   name: healthcare-ingress
-
   namespace: healthcare
 
   annotations:
@@ -13,27 +12,31 @@ metadata:
 
     alb.ingress.kubernetes.io/target-type: ip
 
-    alb.ingress.kubernetes.io/listen-ports: |
+    alb.ingress.kubernetes.io/listen-ports: >
       [{"HTTP":80},{"HTTPS":443}]
 
     alb.ingress.kubernetes.io/ssl-redirect: "443"
 
-    alb.ingress.kubernetes.io/certificate-arn: <ACM_CERTIFICATE_ARN>
+    alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:ap-south-1:797111435113:certificate/CERTIFICATE_ID
 
     alb.ingress.kubernetes.io/healthcheck-path: /actuator/health
 
-    alb.ingress.kubernetes.io/load-balancer-attributes: |
-      routing.http2.enabled=true,idle_timeout.timeout_seconds=120
+    alb.ingress.kubernetes.io/success-codes: "200"
 
-    external-dns.alpha.kubernetes.io/hostname: healthcare.example.com
+    alb.ingress.kubernetes.io/load-balancer-name: healthcare-alb
+
+    alb.ingress.kubernetes.io/group.name: healthcare
+
+    alb.ingress.kubernetes.io/tags: |
+      Environment=Production,
+      Project=Healthcare,
+      Owner=DevOps
 
 spec:
   ingressClassName: alb
 
   rules:
-    - host: <YOUR_DOMAIN>
-
-      http:
+    - http:
         paths:
           - path: /
 
@@ -42,72 +45,6 @@ spec:
             backend:
               service:
                 name: gateway
-
-                port:
-                  number: 80
-
-          - path: /auth
-
-            pathType: Prefix
-
-            backend:
-              service:
-                name: auth
-
-                port:
-                  number: 80
-
-          - path: /patients
-
-            pathType: Prefix
-
-            backend:
-              service:
-                name: patient
-
-                port:
-                  number: 80
-
-          - path: /doctors
-
-            pathType: Prefix
-
-            backend:
-              service:
-                name: doctor
-
-                port:
-                  number: 80
-
-          - path: /appointments
-
-            pathType: Prefix
-
-            backend:
-              service:
-                name: appointment
-
-                port:
-                  number: 80
-
-          - path: /billing
-
-            pathType: Prefix
-
-            backend:
-              service:
-                name: billing
-
-                port:
-                  number: 80
-
-          - path: /notifications
-
-            pathType: Prefix
-
-            backend:
-              service:
-                name: notification
 
                 port:
                   number: 80
