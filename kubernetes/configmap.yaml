@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+
+metadata:
+  name: healthcare-config
+  namespace: healthcare
+
+data:
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  REDIS_HOST: redis
+  REDIS_PORT: "6379"
+  AWS_REGION: "ap-south-1"
+  LOG_LEVEL: INFO

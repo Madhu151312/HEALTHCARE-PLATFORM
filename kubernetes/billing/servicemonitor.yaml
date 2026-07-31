@@ -1,0 +1,19 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+
+metadata:
+  name: billing
+  namespace: healthcare
+
+  labels:
+    release: monitoring
+
+spec:
+  selector:
+    matchLabels:
+      app: billing
+
+  endpoints:
+    - port: http
+      path: /actuator/prometheus
+      interval: 30s
