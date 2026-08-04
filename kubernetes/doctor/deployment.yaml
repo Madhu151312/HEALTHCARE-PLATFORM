@@ -25,21 +25,15 @@ spec:
     spec:
       containers:
         - name: doctor
-
-          image: 797111435113.dkr.ecr.ap-south-1.amazonaws.com/doctor:latest
-
+          image: 797111435113.dkr.ecr.ap-south-1.amazonaws.com/healthcare/doctor-service:v7
           imagePullPolicy: Always
-
           ports:
-            - containerPort: 8080
-
+            - containerPort: 8104
           envFrom:
             - configMapRef:
                 name: healthcare-config
-
             - secretRef:
                 name: healthcare-secret
-
           resources:
             requests:
               cpu: 200m
@@ -51,14 +45,14 @@ spec:
 
           readinessProbe:
             httpGet:
-              path: /actuator/health
-              port: 8080
-
+              path: /health
+              port: 8104
             initialDelaySeconds: 30
+            periodSeconds: 10
 
           livenessProbe:
             httpGet:
-              path: /actuator/health
-              port: 8080
-
+              path: /health
+              port: 8104
             initialDelaySeconds: 60
+            periodSeconds: 20

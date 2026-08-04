@@ -1,1 +1,9 @@
-const express=require('express');const app=express();app.get('/health',(_,r)=>r.json({service:'notification-service',status:'ok'}));app.listen(process.env.PORT||8105);
+require("dotenv").config();
+
+const app = require("./app");
+
+const PORT = process.env.PORT || 8105;
+
+app.listen(PORT, () => {
+  console.log(`Notification Service running on port ${PORT}`);
+});

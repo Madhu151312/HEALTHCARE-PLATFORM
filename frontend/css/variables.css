@@ -1,0 +1,19 @@
+:root {
+  --primary: #2563eb;
+  --secondary: #0ea5e9;
+
+  --success: #10b981;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+
+  --background: #f8fafc;
+  --card: #ffffff;
+
+  --sidebar: #0f172a;
+
+  --text: #1e293b;
+
+  --radius: 16px;
+
+  --shadow: 0 15px 40px rgba(0, 0, 0, 0.08);
+}

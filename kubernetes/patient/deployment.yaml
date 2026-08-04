@@ -26,12 +26,12 @@ spec:
       containers:
         - name: patient
 
-          image: 797111435113.dkr.ecr.ap-south-1.amazonaws.com/patient:latest
+          image: 797111435113.dkr.ecr.ap-south-1.amazonaws.com/healthcare/patient-service:v7
 
           imagePullPolicy: Always
 
           ports:
-            - containerPort: 8080
+            - containerPort: 8106
 
           envFrom:
             - configMapRef:
@@ -51,14 +51,16 @@ spec:
 
           readinessProbe:
             httpGet:
-              path: /actuator/health
-              port: 8080
+              path: /health
+              port: 8106
 
             initialDelaySeconds: 30
+            periodSeconds: 10
 
           livenessProbe:
             httpGet:
-              path: /actuator/health
-              port: 8080
+              path: /health
+              port: 8106
 
             initialDelaySeconds: 60
+            periodSeconds: 20

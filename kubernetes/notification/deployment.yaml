@@ -29,13 +29,13 @@ spec:
       containers:
         - name: notification
 
-          image: 797111435113.dkr.ecr.ap-south-1.amazonaws.com/notification:latest
+          image: 797111435113.dkr.ecr.ap-south-1.amazonaws.com/healthcare/notification-service:v7
 
           imagePullPolicy: Always
 
           ports:
             - name: http
-              containerPort: 8080
+              containerPort: 8105
 
           envFrom:
             - configMapRef:
@@ -55,14 +55,14 @@ spec:
 
           readinessProbe:
             httpGet:
-              path: /actuator/health/readiness
-              port: http
+              path: /health/
+              port: 8105
             initialDelaySeconds: 20
             periodSeconds: 10
 
           livenessProbe:
             httpGet:
-              path: /actuator/health/liveness
-              port: http
+              path: /health
+              port: 8105
             initialDelaySeconds: 60
             periodSeconds: 20
