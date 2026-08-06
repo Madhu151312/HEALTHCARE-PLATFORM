@@ -96,6 +96,24 @@ pipeline {
                 }
             }
         }
+        
+        stage('Build Docker Images') {
+            steps {
+                script {
+                    def builds = [:]
+                    services.each { svc ->
+                        builds[svc.name] = {
+                            sh """
+                            docker build \
+                            -t ${svc.name}:${BUILD_NUMBER} \
+                            ${svc.context}
+                            """
+                        }
+                    }
+                    parallel builds
+                }
+            }
+        }
         stage('Trivy Image Scan') {
             steps {
                 script {
@@ -114,23 +132,7 @@ pipeline {
                 }
             }
         }
-        stage('Build Docker Images') {
-            steps {
-                script {
-                    def builds = [:]
-                    services.each { svc ->
-                        builds[svc.name] = {
-                            sh """
-                            docker build \
-                            -t ${svc.name}:${BUILD_NUMBER} \
-                            ${svc.context}
-                            """
-                        }
-                    }
-                    parallel builds
-                }
-            }
-        }
+
         stage('Login to Amazon ECR') {
             steps {
                 sh '''
