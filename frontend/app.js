@@ -184,7 +184,7 @@ async function loadData() {
       appointments,
       prescriptions,
       labs,
-      invoices,
+      bills,
       notifications,
       records,
       catalog,
@@ -193,7 +193,7 @@ async function loadData() {
       api("/api/appointments"),
       api("/api/prescriptions"),
       api("/api/lab-reports"),
-      api("/api/invoices"),
+      api("/api/bills"),
       api("/api/notifications"),
       api(`/api/patients/${state.user.id}/records`),
       api("/api/catalog"),
@@ -203,7 +203,7 @@ async function loadData() {
       appointments,
       prescriptions,
       labs,
-      invoices,
+      bills,
       notifications,
       records,
       ...catalog,
@@ -223,7 +223,7 @@ async function loadData() {
       patients,
       prescriptions,
       ...catalog,
-      invoices: admin.invoices,
+      bills: admin.bills,
     };
   }
 }
@@ -272,11 +272,11 @@ function renderView(view) {
 function overview(role, d) {
   if (role === "ADMIN") {
     const x = d.admin;
-    return `<div class="cards"><div class="stat"><span class="stat-icon">♙</span><div class="stat-label">REGISTERED USERS</div><div class="stat-value">${x.users}</div></div><div class="stat"><span class="stat-icon">✚</span><div class="stat-label">ACTIVE DOCTORS</div><div class="stat-value">${x.doctors}</div></div><div class="stat"><span class="stat-icon">▣</span><div class="stat-label">APPOINTMENTS</div><div class="stat-value">${x.appointments}</div></div><div class="stat"><span class="stat-icon">▤</span><div class="stat-label">AUDIT EVENTS</div><div class="stat-value">${x.auditEvents}</div></div></div><section class="panel"><div class="panel-head"><h2>Recent invoices</h2><button class="btn" onclick="invoiceModal()">Create invoice</button></div>${invoiceTable(x.invoices)}</section>`;
+    return `<div class="cards"><div class="stat"><span class="stat-icon">♙</span><div class="stat-label">REGISTERED USERS</div><div class="stat-value">${x.users}</div></div><div class="stat"><span class="stat-icon">✚</span><div class="stat-label">ACTIVE DOCTORS</div><div class="stat-value">${x.doctors}</div></div><div class="stat"><span class="stat-icon">▣</span><div class="stat-label">APPOINTMENTS</div><div class="stat-value">${x.appointments}</div></div><div class="stat"><span class="stat-icon">▤</span><div class="stat-label">AUDIT EVENTS</div><div class="stat-value">${x.auditEvents}</div></div></div><section class="panel"><div class="panel-head"><h2>Recent bills</h2><button class="btn" onclick="invoiceModal()">Create invoice</button></div>${invoiceTable(x.bills)}</section>`;
   }
   if (role === "DOCTOR")
     return `<div class="cards"><div class="stat"><div class="stat-label">MY APPOINTMENTS</div><div class="stat-value">${d.appointments.length}</div></div><div class="stat"><div class="stat-label">PRESCRIPTIONS ISSUED</div><div class="stat-value">${d.prescriptions.length}</div></div><div class="stat"><div class="stat-label">MEDICINES AVAILABLE</div><div class="stat-value">${d.medicines.length}</div></div><div class="stat"><div class="stat-label">LAB TESTS AVAILABLE</div><div class="stat-value">${d.labTests.length}</div></div></div><div class="grid-2"><section class="panel"><div class="panel-head"><h2>Today’s appointments</h2><button class="btn ghost" onclick="dashboard('appointments')">View all</button></div>${appointmentTable(d.appointments)}</section><section class="panel"><div class="panel-head"><h2>Quick actions</h2></div><button class="btn" onclick="prescriptionModal()">Create prescription</button><br><button class="btn outline" style="margin-top:10px" onclick="emrModal()">Add EMR entry</button></section></div>`;
-  return `<div class="cards"><div class="stat"><div class="stat-label">UPCOMING VISITS</div><div class="stat-value">${d.appointments.filter((x) => x.status !== "COMPLETED").length}</div></div><div class="stat"><div class="stat-label">ACTIVE PRESCRIPTIONS</div><div class="stat-value">${d.prescriptions.length}</div></div><div class="stat"><div class="stat-label">LAB REPORTS</div><div class="stat-value">${d.labs.length}</div></div><div class="stat"><div class="stat-label">UNPAID BILLS</div><div class="stat-value">${d.invoices.filter((x) => x.status === "UNPAID").length}</div></div></div><div class="grid-2"><section class="panel"><div class="panel-head"><h2>Upcoming appointments</h2><button class="btn ghost" onclick="dashboard('appointments')">Book visit</button></div>${appointmentTable(d.appointments)}</section><section class="panel"><div class="panel-head"><h2>Recent notifications</h2></div>${noticeRows(d.notifications.slice(0, 3))}</section></div>`;
+  return `<div class="cards"><div class="stat"><div class="stat-label">UPCOMING VISITS</div><div class="stat-value">${d.appointments.filter((x) => x.status !== "COMPLETED").length}</div></div><div class="stat"><div class="stat-label">ACTIVE PRESCRIPTIONS</div><div class="stat-value">${d.prescriptions.length}</div></div><div class="stat"><div class="stat-label">LAB REPORTS</div><div class="stat-value">${d.labs.length}</div></div><div class="stat"><div class="stat-label">UNPAID BILLS</div><div class="stat-value">${d.bills.filter((x) => x.status === "UNPAID").length}</div></div></div><div class="grid-2"><section class="panel"><div class="panel-head"><h2>Upcoming appointments</h2><button class="btn ghost" onclick="dashboard('appointments')">Book visit</button></div>${appointmentTable(d.appointments)}</section><section class="panel"><div class="panel-head"><h2>Recent notifications</h2></div>${noticeRows(d.notifications.slice(0, 3))}</section></div>`;
 }
 function appointmentTable(items) {
   return table(
@@ -343,7 +343,7 @@ function invoiceTable(items) {
   );
 }
 function billing(role, d) {
-  return `<section class="panel"><div class="panel-head"><h2>${role === "ADMIN" ? "All patient invoices" : "Your invoices"}</h2>${role === "ADMIN" ? '<button class="btn" onclick="invoiceModal()">Create invoice</button>' : ""}</div>${invoiceTable(d.invoices)}</section>`;
+  return `<section class="panel"><div class="panel-head"><h2>${role === "ADMIN" ? "All patient bills" : "Your bills"}</h2>${role === "ADMIN" ? '<button class="btn" onclick="invoiceModal()">Create invoice</button>' : ""}</div>${invoiceTable(d.bills)}</section>`;
 }
 function noticeRows(items) {
   return items.length
@@ -527,7 +527,7 @@ function invoiceModal() {
 async function createInvoice(e) {
   e.preventDefault();
   try {
-    await api("/api/invoices", {
+    await api("/api/bills", {
       method: "POST",
       body: JSON.stringify(Object.fromEntries(new FormData(e.target))),
     });
@@ -612,7 +612,7 @@ async function createUser(e) {
 }
 async function pay(id) {
   try {
-    await api(`/api/invoices/${id}/pay`, { method: "POST" });
+    await api(`/api/bills/${id}/pay`, { method: "POST" });
     toast("Payment recorded successfully.");
     dashboard("billing");
   } catch (err) {

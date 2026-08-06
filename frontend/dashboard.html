@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+
+    <title>MediCare Dashboard</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    />
+
+    <link rel="stylesheet" href="css/dashboard.css" />
+  </head>
+
+  <body>
+    <div id="loader" class="loader" style="display: none"></div>
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="logo">
+          <i class="fa-solid fa-heart-pulse"></i>
+
+          <h2>MediCare</h2>
+        </div>
+
+        <ul>
+          <li class="active">
+            <a href="#">
+              <i class="fa-solid fa-chart-line"></i>
+
+              Dashboard
+            </a>
+          </li>
+
+          <li>
+            <a href="patients.html">
+              <i class="fa-solid fa-user-injured"></i>
+
+              Patients
+            </a>
+          </li>
+
+          <li>
+            <a href="doctors.html">
+              <i class="fa-solid fa-user-doctor"></i>
+
+              Doctors
+            </a>
+          </li>
+
+          <li>
+            <a href="appointments.html">
+              <i class="fa-solid fa-calendar-check"></i>
+
+              Appointments
+            </a>
+          </li>
+
+          <li>
+            <a href="billing.html">
+              <i class="fa-solid fa-file-invoice-dollar"></i>
+
+              Billing
+            </a>
+          </li>
+
+          <li>
+            <a href="notifications.html">
+              <i class="fa-solid fa-bell"></i>
+
+              Notifications
+            </a>
+          </li>
+
+          <li>
+            <a href="#" id="logoutBtn">
+              <i class="fa-solid fa-right-from-bracket"></i>
+
+              Logout
+            </a>
+          </li>
+        </ul>
+      </aside>
+
+      <main class="content">
+        <header class="topbar">
+          <div>
+            <h1>Dashboard</h1>
+
+            <p>Healthcare Management System</p>
+          </div>
+
+          <div class="profile">
+            <i class="fa-solid fa-circle-user"></i>
+
+            <div>
+              <h4 id="username">Loading...</h4>
+
+              <p id="role">PATIENT</p>
+            </div>
+          </div>
+        </header>
+
+        <section class="cards">
+          <div class="card blue">
+            <i class="fa-solid fa-user-injured"></i>
+
+            <div>
+              <h2 id="patientCount">0</h2>
+
+              <p>Patients</p>
+            </div>
+          </div>
+
+          <div class="card green">
+            <i class="fa-solid fa-user-doctor"></i>
+
+            <div>
+              <h2 id="doctorCount">0</h2>
+
+              <p>Doctors</p>
+            </div>
+          </div>
+
+          <div class="card orange">
+            <i class="fa-solid fa-calendar-check"></i>
+
+            <div>
+              <h2 id="appointmentCount">0</h2>
+
+              <p>Appointments</p>
+            </div>
+          </div>
+
+          <div class="card purple">
+            <i class="fa-solid fa-file-invoice-dollar"></i>
+
+            <div>
+              <h2 id="billCount">0</h2>
+
+              <p>Bills</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="dashboard-grid">
+          <div class="panel">
+            <h3>Recent Appointments</h3>
+
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+
+                  <th>Doctor</th>
+
+                  <th>Status</th>
+                </tr>
+              </thead>
+
+              <tbody id="appointmentTable">
+                <tr>
+                  <td colspan="3">Loading...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="panel">
+            <h3>Notifications</h3>
+
+            <div id="notificationList">Loading...</div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/api.js"></script>
+
+    <script src="js/dashboard.js"></script>
+  </body>
+</html>

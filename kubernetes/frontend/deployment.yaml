@@ -21,7 +21,7 @@ spec:
       containers:
         - name: frontend
 
-          image: 797111435113.dkr.ecr.ap-south-1.amazonaws.com/healthcare/frontend:v7
+          image: 797111435113.dkr.ecr.ap-south-1.amazonaws.com/healthcare/frontend:v16
 
           imagePullPolicy: Always
 

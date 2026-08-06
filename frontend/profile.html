@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>My Profile | MediCare</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    />
+
+    <link rel="stylesheet" href="css/dashboard.css" />
+  </head>
+
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="logo">
+          <i class="fa-solid fa-heart-pulse"></i>
+
+          <h2>MediCare</h2>
+        </div>
+
+        <ul>
+          <li>
+            <a href="admin-dashboard.html"
+              ><i class="fa-solid fa-chart-line"></i>Dashboard</a
+            >
+          </li>
+
+          <li>
+            <a href="patients.html"
+              ><i class="fa-solid fa-user-injured"></i>Patients</a
+            >
+          </li>
+
+          <li>
+            <a href="doctors.html"
+              ><i class="fa-solid fa-user-doctor"></i>Doctors</a
+            >
+          </li>
+
+          <li>
+            <a href="appointments.html"
+              ><i class="fa-solid fa-calendar-check"></i>Appointments</a
+            >
+          </li>
+
+          <li>
+            <a href="billing.html"
+              ><i class="fa-solid fa-file-invoice-dollar"></i>Billing</a
+            >
+          </li>
+
+          <li>
+            <a href="notifications.html"
+              ><i class="fa-solid fa-bell"></i>Notifications</a
+            >
+          </li>
+
+          <li class="active">
+            <a href="#"><i class="fa-solid fa-user"></i>Profile</a>
+          </li>
+
+          <li>
+            <a href="#" id="logoutBtn">
+              <i class="fa-solid fa-right-from-bracket"></i>
+
+              Logout
+            </a>
+          </li>
+        </ul>
+      </aside>
+
+      <main class="content">
+        <div class="panel">
+          <div style="text-align: center">
+            <img
+              src="https://ui-avatars.com/api/?name=Admin&background=0D8ABC&color=fff&size=140"
+              style="border-radius: 50%; margin-bottom: 20px"
+            />
+
+            <h2 id="profileName">Loading...</h2>
+
+            <p id="profileRole"></p>
+          </div>
+
+          <hr />
+
+          <div class="profile-grid">
+            <div>
+              <label>Full Name</label>
+
+              <input id="fullName" />
+            </div>
+
+            <div>
+              <label>Email</label>
+
+              <input id="email" disabled />
+            </div>
+
+            <div>
+              <label>Role</label>
+
+              <input id="role" disabled />
+            </div>
+
+            <div>
+              <label>Password</label>
+
+              <input type="password" placeholder="New Password" />
+            </div>
+          </div>
+
+          <br />
+
+          <button class="btn-primary" onclick="saveProfile()">
+            Save Changes
+          </button>
+        </div>
+      </main>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/profile.js"></script>
+  </body>
+</html>

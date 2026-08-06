@@ -25,7 +25,7 @@ spec:
     spec:
       containers:
         - name: doctor
-          image: 797111435113.dkr.ecr.ap-south-1.amazonaws.com/healthcare/doctor-service:v7
+          image: 797111435113.dkr.ecr.ap-south-1.amazonaws.com/healthcare/doctor-service:v9
           imagePullPolicy: Always
           ports:
             - containerPort: 8104

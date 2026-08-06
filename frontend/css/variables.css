@@ -1,19 +1,24 @@
 :root {
   --primary: #2563eb;
   --secondary: #0ea5e9;
-
-  --success: #10b981;
-  --danger: #ef4444;
+  --success: #16a34a;
   --warning: #f59e0b;
-
-  --background: #f8fafc;
-  --card: #ffffff;
+  --danger: #dc2626;
 
   --sidebar: #0f172a;
+  --sidebar-hover: #1e293b;
 
-  --text: #1e293b;
+  --background: #f1f5f9;
+
+  --card: #ffffff;
+
+  --text: #0f172a;
+
+  --border: #e5e7eb;
 
   --radius: 16px;
 
-  --shadow: 0 15px 40px rgba(0, 0, 0, 0.08);
+  --shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+
+  --transition: 0.3s;
 }

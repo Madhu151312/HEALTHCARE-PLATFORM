@@ -15,13 +15,29 @@ async function createDoctor(data) {
 }
 
 async function getAllDoctors() {
-  const result = await pool.query("SELECT * FROM doctors ORDER BY id");
-
+  const result = await pool.query(`
+        SELECT
+            d.id,
+            d.user_id,
+            u.full_name,
+            u.email,
+            d.specialization,
+            d.qualification,
+            d.experience,
+            d.hospital
+        FROM doctors d
+        JOIN users u
+        ON d.user_id = u.id
+        ORDER BY d.id
+    `);
   return result.rows;
 }
 
 async function getDoctorById(id) {
-  const result = await pool.query("SELECT * FROM doctors WHERE id=$1", [id]);
+  const result = await pool.query(
+    "SELECT d.*, u.full_name, u.email FROM doctors d JOIN users u ON d.user_id = u.id WHERE d.id=$1",
+    [id],
+  );
 
   return result.rows[0];
 }

@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+
+    <title>Notifications | MediCare Enterprise</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.datatables.net/2.3.2/css/dataTables.dataTables.min.css"
+    />
+
+    <script src="https://cdn.datatables.net/2.3.2/js/dataTables.min.js"></script>
+
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    />
+
+    <link rel="stylesheet" href="css/dashboard.css" />
+  </head>
+
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="logo">
+          <i class="fa-solid fa-heart-pulse"></i>
+
+          <h2>MediCare</h2>
+        </div>
+
+        <ul>
+          <li>
+            <a href="dashboard.html"
+              ><i class="fa-solid fa-chart-line"></i>Dashboard</a
+            >
+          </li>
+
+          <li>
+            <a href="patients.html"
+              ><i class="fa-solid fa-user-injured"></i>Patients</a
+            >
+          </li>
+
+          <li>
+            <a href="doctors.html"
+              ><i class="fa-solid fa-user-doctor"></i>Doctors</a
+            >
+          </li>
+
+          <li>
+            <a href="appointments.html"
+              ><i class="fa-solid fa-calendar-check"></i>Appointments</a
+            >
+          </li>
+
+          <li>
+            <a href="billing.html"
+              ><i class="fa-solid fa-file-invoice-dollar"></i>Billing</a
+            >
+          </li>
+
+          <li class="active">
+            <a href="notifications.html"
+              ><i class="fa-solid fa-bell"></i>Notifications</a
+            >
+          </li>
+
+          <li>
+            <a href="#" id="logoutBtn">
+              <i class="fa-solid fa-right-from-bracket"></i>
+
+              Logout
+            </a>
+          </li>
+        </ul>
+      </aside>
+
+      <main class="content">
+        <div class="topbar">
+          <div>
+            <h1>Notifications</h1>
+
+            <p>Notification Management</p>
+          </div>
+
+          <button class="btn-primary" onclick="openModal()">
+            <i class="fa-solid fa-plus"></i>
+
+            New Notification
+          </button>
+        </div>
+
+        <div class="panel">
+          <div class="toolbar">
+            <input
+              id="search"
+              placeholder="Search Notification..."
+              onkeyup="filterNotifications()"
+            />
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+
+                <th>User</th>
+
+                <th>Title</th>
+
+                <th>Type</th>
+
+                <th>Status</th>
+
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody id="notificationTable">
+              <tr>
+                <td colspan="6">Loading...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+
+    <!-- Modal -->
+
+    <div class="modal" id="notificationModal">
+      <div class="modal-content">
+        <h2 id="modalTitle">Create Notification</h2>
+
+        <form id="notificationForm">
+          <input type="hidden" id="notificationId" />
+
+          <input type="number" id="user_id" placeholder="User ID" required />
+
+          <input id="title" placeholder="Title" required />
+
+          <textarea
+            id="message"
+            rows="4"
+            placeholder="Message"
+            required
+          ></textarea>
+
+          <select id="notification_type">
+            <option value="GENERAL">GENERAL</option>
+
+            <option value="APPOINTMENT">APPOINTMENT</option>
+
+            <option value="PAYMENT">PAYMENT</option>
+
+            <option value="SYSTEM">SYSTEM</option>
+          </select>
+
+          <select id="is_read">
+            <option value="false">Unread</option>
+
+            <option value="true">Read</option>
+          </select>
+
+          <div class="actions">
+            <button type="submit" class="btn-primary">Save</button>
+
+            <button type="button" class="btn-danger" onclick="closeModal()">
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/notifications.js"></script>
+  </body>
+</html>

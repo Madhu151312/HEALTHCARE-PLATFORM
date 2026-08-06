@@ -1,0 +1,260 @@
+/* =========================================
+   MediCare Enterprise Login
+========================================= */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Inter", sans-serif;
+}
+
+body {
+  min-height: 100vh;
+
+  display: flex;
+
+  justify-content: center;
+
+  align-items: center;
+
+  background: linear-gradient(135deg, #0f172a, #1d4ed8, #0891b2);
+
+  overflow: hidden;
+}
+
+.login-container {
+  width: 1100px;
+
+  height: 650px;
+
+  background: #fff;
+
+  border-radius: 24px;
+
+  overflow: hidden;
+
+  display: grid;
+
+  grid-template-columns: 1fr 1fr;
+
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+}
+
+.left-panel {
+  background: linear-gradient(160deg, #0ea5e9, #2563eb, #1e3a8a);
+
+  color: white;
+
+  display: flex;
+
+  justify-content: center;
+
+  align-items: center;
+
+  padding: 60px;
+}
+
+.left-panel h1 {
+  font-size: 48px;
+
+  margin-bottom: 20px;
+
+  font-weight: 800;
+}
+
+.left-panel p {
+  font-size: 18px;
+
+  margin-bottom: 40px;
+
+  opacity: 0.9;
+}
+
+.left-panel ul {
+  list-style: none;
+}
+
+.left-panel li {
+  margin: 18px 0;
+
+  font-size: 18px;
+
+  display: flex;
+
+  gap: 15px;
+
+  align-items: center;
+}
+
+.left-panel i {
+  color: #4ade80;
+}
+
+.right-panel {
+  display: flex;
+
+  justify-content: center;
+
+  align-items: center;
+
+  background: #f8fafc;
+}
+
+form {
+  width: 420px;
+}
+
+form h2 {
+  font-size: 34px;
+
+  margin-bottom: 10px;
+
+  color: #0f172a;
+}
+
+form p {
+  color: #64748b;
+
+  margin-bottom: 35px;
+}
+
+.input-group {
+  position: relative;
+
+  margin-bottom: 25px;
+}
+
+.input-group i {
+  position: absolute;
+
+  top: 18px;
+
+  left: 18px;
+
+  color: #94a3b8;
+}
+
+.input-group input {
+  width: 100%;
+
+  padding: 16px 18px 16px 48px;
+
+  border: 1px solid #dbe4ef;
+
+  border-radius: 12px;
+
+  font-size: 15px;
+
+  transition: 0.3s;
+
+  background: white;
+}
+
+.input-group input:focus {
+  outline: none;
+
+  border-color: #2563eb;
+
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+}
+
+button {
+  width: 100%;
+
+  padding: 16px;
+
+  border: none;
+
+  border-radius: 12px;
+
+  background: #2563eb;
+
+  color: white;
+
+  font-size: 16px;
+
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition: 0.3s;
+}
+
+button:hover {
+  background: #1d4ed8;
+
+  transform: translateY(-2px);
+}
+
+.footer {
+  margin-top: 30px;
+
+  text-align: center;
+
+  color: #64748b;
+}
+
+.footer a {
+  color: #2563eb;
+
+  text-decoration: none;
+
+  font-weight: 700;
+}
+
+.footer a:hover {
+  text-decoration: underline;
+}
+
+/* ======================
+   Responsive
+====================== */
+
+@media (max-width: 992px) {
+  .login-container {
+    grid-template-columns: 1fr;
+
+    height: auto;
+
+    width: 95%;
+
+    margin: 20px;
+  }
+
+  .left-panel {
+    display: none;
+  }
+
+  .right-panel {
+    padding: 50px 20px;
+  }
+
+  form {
+    width: 100%;
+
+    max-width: 420px;
+  }
+}
+
+/* ======================
+   Animation
+====================== */
+
+.login-container {
+  animation: fadeUp 0.8s ease;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+
+    transform: translateY(40px);
+  }
+
+  to {
+    opacity: 1;
+
+    transform: translateY(0);
+  }
+}
