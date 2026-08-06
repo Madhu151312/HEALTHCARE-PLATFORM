@@ -1,0 +1,223 @@
+/* ===========================
+   Large Laptop
+=========================== */
+
+@media (max-width: 1200px) {
+  .container {
+    width: 94%;
+  }
+
+  .hero-left h1 {
+    font-size: 56px;
+  }
+}
+
+/* ===========================
+   Laptop
+=========================== */
+
+@media (max-width: 992px) {
+  .nav-links {
+    display: none;
+  }
+
+  .nav-buttons {
+    display: none;
+  }
+
+  .menu-btn {
+    display: flex;
+  }
+
+  .hero-container {
+    grid-template-columns: 1fr;
+
+    gap: 60px;
+
+    text-align: center;
+  }
+
+  .hero-left {
+    order: 1;
+  }
+
+  .hero-right {
+    order: 2;
+
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .hero-buttons {
+    justify-content: center;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .service-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .footer {
+    flex-direction: column;
+
+    text-align: center;
+  }
+}
+
+/* ===========================
+   Tablet
+=========================== */
+
+@media (max-width: 768px) {
+  section {
+    padding: 70px 0;
+  }
+
+  .hero {
+    padding-top: 120px;
+  }
+
+  .hero-left h1 {
+    font-size: 42px;
+  }
+
+  .hero-left p {
+    font-size: 17px;
+  }
+
+  .hero-right {
+    grid-template-columns: 1fr;
+
+    gap: 20px;
+  }
+
+  .hero-card {
+    margin-top: 0 !important;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .service-grid {
+    grid-template-columns: 1fr;
+  }
+
+  h2 {
+    font-size: 34px;
+  }
+
+  .btn {
+    width: 100%;
+  }
+
+  .hero-buttons {
+    flex-direction: column;
+  }
+}
+
+/* ===========================
+   Mobile
+=========================== */
+
+@media (max-width: 576px) {
+  .container {
+    width: 92%;
+  }
+
+  .logo {
+    font-size: 24px;
+  }
+
+  .logo i {
+    font-size: 28px;
+  }
+
+  .hero {
+    padding-top: 110px;
+
+    padding-bottom: 70px;
+  }
+
+  .hero-left h1 {
+    font-size: 34px;
+
+    line-height: 1.2;
+  }
+
+  .hero-left p {
+    font-size: 15px;
+  }
+
+  .badge {
+    font-size: 13px;
+
+    padding: 8px 14px;
+  }
+
+  .hero-card {
+    padding: 25px;
+  }
+
+  .hero-card i {
+    font-size: 42px;
+  }
+
+  .card {
+    padding: 30px;
+  }
+
+  .card i {
+    font-size: 45px;
+  }
+
+  .card h3 {
+    font-size: 20px;
+  }
+
+  .service {
+    padding: 25px;
+
+    font-size: 18px;
+  }
+
+  .contact p {
+    font-size: 16px;
+  }
+
+  footer {
+    padding: 20px 0;
+
+    font-size: 14px;
+  }
+}
+
+/* ===========================
+   Small Mobile
+=========================== */
+
+@media (max-width: 400px) {
+  .hero-left h1 {
+    font-size: 30px;
+  }
+
+  h2 {
+    font-size: 28px;
+  }
+
+  .hero-card {
+    padding: 20px;
+  }
+
+  .btn {
+    padding: 14px 20px;
+
+    font-size: 15px;
+  }
+
+  .card {
+    padding: 25px;
+  }
+}

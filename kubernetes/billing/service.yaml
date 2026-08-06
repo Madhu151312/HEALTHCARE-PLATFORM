@@ -14,6 +14,6 @@ spec:
   ports:
     - name: http
       port: 80
-      targetPort: http
+      targetPort: 8103
 
   type: ClusterIP

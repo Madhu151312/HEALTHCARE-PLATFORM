@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+
+    <title>Appointment Calendar | MediCare</title>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.17/index.global.min.css"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="css/dashboard.css" />
+  </head>
+
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+        <h2>MediCare</h2>
+
+        <ul>
+          <li><a href="admin-dashboard.html">Dashboard</a></li>
+
+          <li class="active"><a href="#">Calendar</a></li>
+
+          <li><a href="appointments.html">Appointments</a></li>
+        </ul>
+      </aside>
+
+      <main class="content">
+        <div class="panel">
+          <h2>Appointment Calendar</h2>
+
+          <div id="calendar"></div>
+          <!-- Book Appointment Modal -->
+
+          <div id="appointmentModal" class="modal">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h2>Book Appointment</h2>
+
+                <button onclick="closeAppointmentModal()">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
+
+              <form id="calendarAppointmentForm">
+                <div class="form-group">
+                  <label>Patient</label>
+
+                  <select id="patientSelect" required>
+                    <option value="">Select Patient</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label>Doctor</label>
+
+                  <select id="doctorSelect" required>
+                    <option value="">Select Doctor</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label>Date & Time</label>
+
+                  <input id="appointmentDate" type="datetime-local" required />
+                </div>
+
+                <div class="form-group">
+                  <label>Status</label>
+
+                  <select id="appointmentStatus">
+                    <option value="BOOKED">BOOKED</option>
+
+                    <option value="COMPLETED">COMPLETED</option>
+
+                    <option value="CANCELLED">CANCELLED</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label>Remarks</label>
+
+                  <textarea id="appointmentRemarks" rows="4"></textarea>
+                </div>
+
+                <button class="btn-primary" type="submit">
+                  Save Appointment
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.17/index.global.min.js"></script>
+
+    <script src="js/config.js"></script>
+
+    <script src="js/api.js"></script>
+
+    <script src="js/calendar.js"></script>
+  </body>
+</html>

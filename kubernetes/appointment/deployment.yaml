@@ -25,40 +25,31 @@ spec:
     spec:
       containers:
         - name: appointment
-
-          image: 797111435113.dkr.ecr.ap-south-1.amazonaws.com/appointment:latest
-
+          image: 797111435113.dkr.ecr.ap-south-1.amazonaws.com/healthcare/appointment-service:v7
           imagePullPolicy: Always
-
           ports:
-            - containerPort: 8080
-
+            - containerPort: 8102
           envFrom:
             - configMapRef:
                 name: healthcare-config
-
             - secretRef:
                 name: healthcare-secret
-
           resources:
             requests:
               cpu: 200m
               memory: 256Mi
-
             limits:
               cpu: 500m
               memory: 512Mi
-
           readinessProbe:
             httpGet:
-              path: /actuator/health
-              port: 8080
+              path: /health
+              port: 8102
             initialDelaySeconds: 30
             periodSeconds: 10
-
           livenessProbe:
             httpGet:
-              path: /actuator/health
-              port: 8080
+              path: /health
+              port: 8102
             initialDelaySeconds: 60
             periodSeconds: 20

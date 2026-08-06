@@ -26,12 +26,12 @@ spec:
       containers:
         - name: auth
 
-          image: 797111435113.dkr.ecr.ap-south-1.amazonaws.com/auth:latest
+          image: 797111435113.dkr.ecr.ap-south-1.amazonaws.com/healthcare/auth-service:v7
 
           imagePullPolicy: Always
 
           ports:
-            - containerPort: 8080
+            - containerPort: 8101
 
           envFrom:
             - configMapRef:
@@ -51,14 +51,14 @@ spec:
 
           readinessProbe:
             httpGet:
-              path: /actuator/health
-              port: 8080
-
-            initialDelaySeconds: 30
+              path: /health
+              port: 8101
+            initialDelaySeconds: 10
+            periodSeconds: 10
 
           livenessProbe:
             httpGet:
-              path: /actuator/health
-              port: 8080
-
-            initialDelaySeconds: 60
+              path: /health
+              port: 8101
+            initialDelaySeconds: 20
+            periodSeconds: 10

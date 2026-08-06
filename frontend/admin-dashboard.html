@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+
+    <title>MediCare Dashboard</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="css/variables.css" />
+
+    <link rel="stylesheet" href="css/dashboard.css" />
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+
+  <body>
+    <div id="sidebar"></div>
+
+    <div class="main">
+      <div id="header"></div>
+
+      <main class="dashboard">
+        <h1>Healthcare Analytics Dashboard</h1>
+
+        <p class="subtitle">Welcome back, Administrator</p>
+
+        <!-- KPI -->
+
+        <div class="cards">
+          <div class="card blue">
+            <i class="fa-solid fa-user-injured"></i>
+
+            <h2 id="patientCount">0</h2>
+
+            <p>Patients</p>
+          </div>
+
+          <div class="card green">
+            <i class="fa-solid fa-user-doctor"></i>
+
+            <h2 id="doctorCount">0</h2>
+
+            <p>Doctors</p>
+          </div>
+
+          <div class="card orange">
+            <i class="fa-solid fa-calendar-check"></i>
+
+            <h2 id="appointmentCount">0</h2>
+
+            <p>Appointments</p>
+          </div>
+
+          <div class="card purple">
+            <i class="fa-solid fa-money-bill-wave"></i>
+
+            <h2 id="revenueCount">₹0</h2>
+
+            <p>Revenue</p>
+          </div>
+        </div>
+
+        <!-- Charts -->
+
+        <div class="grid">
+          <div class="panel">
+            <h3>Appointment Status</h3>
+
+            <canvas id="appointmentChart"></canvas>
+          </div>
+
+          <div class="panel">
+            <h3>Monthly Revenue</h3>
+
+            <canvas id="revenueChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Bottom -->
+
+        <div class="grid">
+          <div class="panel">
+            <h3>Today's Summary</h3>
+
+            <div class="summary">
+              <div>
+                <span>Today's Appointments</span>
+
+                <strong id="todayAppointments">0</strong>
+              </div>
+
+              <div>
+                <span>Pending Bills</span>
+
+                <strong id="pendingBills">0</strong>
+              </div>
+
+              <div>
+                <span>Unread Notifications</span>
+
+                <strong id="notificationCount">0</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Recent Activity</h3>
+
+            <table class="activity">
+              <thead>
+                <tr>
+                  <th>Time</th>
+
+                  <th>Activity</th>
+                </tr>
+              </thead>
+
+              <tbody id="activityTable">
+                <tr>
+                  <td colspan="2">Loading...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="js/layout.js"></script>
+
+    <script src="js/api.js"></script>
+
+    <script src="js/admin-dashboard.js"></script>
+  </body>
+</html>

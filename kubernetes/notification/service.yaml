@@ -4,14 +4,11 @@ kind: Service
 metadata:
   name: notification
   namespace: healthcare
-
 spec:
   selector:
     app: notification
-
   ports:
     - name: http
       port: 80
-      targetPort: http
-
+      targetPort: 8105
   type: ClusterIP

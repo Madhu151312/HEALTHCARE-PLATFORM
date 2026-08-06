@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+
+    <title>Appointments | MediCare Enterprise</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.datatables.net/2.3.2/css/dataTables.dataTables.min.css"
+    />
+
+    <script src="https://cdn.datatables.net/2.3.2/js/dataTables.min.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    />
+
+    <link rel="stylesheet" href="css/dashboard.css" />
+  </head>
+
+  <body>
+    <div class="page-header">
+
+    <div>
+
+        <h1>Appointments</h1>
+
+        <p>Manage appointments</p>
+
+    </div>
+
+</div>
+    <div class="app-container">
+      <div id="sidebar"></div>
+      <!-- Main -->
+
+      <main class="content">
+        <div id="header"></div>
+
+         <section class="page">   
+<div class="cards">
+
+    <div class="card blue">
+        <h2 id="totalAppointments">0</h2>
+        <p>Total Appointments</p>
+    </div>
+
+    <div class="card green">
+        <h2 id="todayAppointments">0</h2>
+        <p>Today's Appointments</p>
+    </div>
+
+    <div class="card orange">
+        <h2 id="completedAppointments">0</h2>
+        <p>Completed</p>
+    </div>
+
+    <div class="card purple">
+        <h2 id="cancelledAppointments">0</h2>
+        <p>Cancelled</p>
+    </div>
+
+</div>
+        <div class="panel">
+          <div class="toolbar">
+
+    <input
+        id="search"
+        placeholder="Search appointments..."
+        onkeyup="filterAppointments()">
+
+    <div class="toolbar-actions">
+
+        <button class="btn-success" onclick="openModal()">
+            <i class="fa-solid fa-plus"></i>
+            Book
+        </button>
+
+        <button class="btn-primary" onclick="exportExcel('appointmentTableData')">
+            Excel
+        </button>
+
+        <button class="btn-danger" onclick="exportPDF('appointmentTableData')">
+            PDF
+        </button>
+
+        <button class="btn-secondary" onclick="window.location='calendar.html'">
+            Calendar
+        </button>
+
+    </div>
+
+</div>
+
+          <table id="appointmentTableData" class="display">
+            <thead>
+              <tr>
+          
+                <th>Patient</th>
+
+                <th>Doctor</th>
+
+                <th>Date</th>
+
+                <th>Status</th>
+
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody id="appointmentTable">
+              <tr>
+                <td colspan="6">Loading...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+    <div id="loader" style="display:none"></div>
+    <!-- Modal -->
+
+    <div class="modal" id="appointmentModal">
+      <div class="modal-content">
+        <h2 id="modalTitle">Book Appointment</h2>
+
+        <form id="appointmentForm">
+          <input type="hidden" id="appointmentId" />
+
+          <select id="patient_id" required>
+
+<option value="">
+
+Select Patient
+
+</option>
+
+</select>
+
+          <select id="doctor_id" required>
+
+<option value="">
+
+Select Doctor
+
+</option>
+
+</select>
+
+          <input
+    id="appointment_date"
+    type="date"
+    required>
+
+<input
+    id="appointment_time"
+    type="time"
+    required>
+
+          <select id="status">
+            <option value="BOOKED">BOOKED</option>
+
+            <option value="COMPLETED">COMPLETED</option>
+
+            <option value="CANCELLED">CANCELLED</option>
+          </select>
+
+          <textarea
+
+id="remarks"
+
+placeholder="Reason for appointment"
+
+rows="3">
+
+</textarea>
+
+          <div class="actions">
+            <button class="btn-primary" type="submit">Save</button>
+
+            <button type="button" class="btn-danger" onclick="closeModal()">
+              Cancel
+            </button>
+          </div>
+        </form>
+</main>
+      </div>
+    </div>
+
+    <script src="js/config.js"></script>
+
+    <script src="js/api.js"></script>
+    <script src="js/layout.js"></script>
+
+<script src="js/utils.js"></script>
+
+    <script src="js/appointments.js"></script>
+    
+  </body>
+</html>
