@@ -26,7 +26,7 @@ spec:
       containers:
         - name: patient
 
-          image: 797111435113.dkr.ecr.ap-south-1.amazonaws.com/healthcare/patient-service:v14
+          image: 797111435113.dkr.ecr.ap-south-1.amazonaws.com/healthcare/patient-service:${BUILD_NUMBER}
 
           imagePullPolicy: Always
 

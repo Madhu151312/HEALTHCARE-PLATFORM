@@ -79,6 +79,66 @@ pipeline {
                 }
             }
         }
+        stage('Login to Amazon ECR') {
+            steps {
+                sh '''
+                aws ecr get-login-password --region ${AWS_REGION} | \
+                docker login \
+                --username AWS \
+                --password-stdin ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com
+                '''
+            }
+        }
+        stage('Tag Docker Images') {
+            steps {
+                sh '''
+                docker tag healthcare/frontend:${BUILD_NUMBER} \
+                ${ECR}/healthcare/frontend:${BUILD_NUMBER}
+
+                docker tag healthcare/api-gateway:${BUILD_NUMBER} \
+                ${ECR}/healthcare/api-gateway:${BUILD_NUMBER}
+
+                docker tag healthcare/auth-service:${BUILD_NUMBER} \
+                ${ECR}/healthcare/auth-service:${BUILD_NUMBER}
+
+                docker tag healthcare/patient-service:${BUILD_NUMBER} \
+                ${ECR}/healthcare/patient-service:${BUILD_NUMBER}
+
+                docker tag healthcare/doctor-service:${BUILD_NUMBER} \
+                ${ECR}/healthcare/doctor-service:${BUILD_NUMBER}
+
+                docker tag healthcare/appointment-service:${BUILD_NUMBER} \
+                ${ECR}/healthcare/appointment-service:${BUILD_NUMBER}
+
+                docker tag healthcare/billing-service:${BUILD_NUMBER} \
+                ${ECR}/healthcare/billing-service:${BUILD_NUMBER}
+
+                docker tag healthcare/notification-service:${BUILD_NUMBER} \
+                ${ECR}/healthcare/notification-service:${BUILD_NUMBER}
+                '''
+            }
+        }
+        stage('Push Images to Amazon ECR') {
+            steps {
+                sh '''
+                docker push ${ECR}/healthcare/frontend:${BUILD_NUMBER}
+
+                docker push ${ECR}/healthcare/api-gateway:${BUILD_NUMBER}
+
+                docker push ${ECR}/healthcare/auth-service:${BUILD_NUMBER}
+
+                docker push ${ECR}/healthcare/patient-service:${BUILD_NUMBER}
+
+                docker push ${ECR}/healthcare/doctor-service:${BUILD_NUMBER}
+
+                docker push ${ECR}/healthcare/appointment-service:${BUILD_NUMBER}
+
+                docker push ${ECR}/healthcare/billing-service:${BUILD_NUMBER}
+
+                docker push ${ECR}/healthcare/notification-service:${BUILD_NUMBER}
+                '''
+            }
+        }
     }
     
     
