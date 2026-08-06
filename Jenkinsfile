@@ -1,3 +1,46 @@
+def services = [
+    [
+        name: 'frontend',
+        context: 'frontend',
+        ecr: 'healthcare/frontend'
+    ],
+    [
+        name: 'api-gateway',
+        context: 'backend/api-gateway',
+        ecr: 'healthcare/api-gateway'
+    ],
+    [
+        name: 'auth-service',
+        context: 'backend/auth-service',
+        ecr: 'healthcare/auth-service'
+    ],
+    [
+        name: 'patient-service',
+        context: 'backend/patient-service',
+        ecr: 'healthcare/patient-service'
+    ],
+    [
+        name: 'doctor-service',
+        context: 'backend/doctor-service',
+        ecr: 'healthcare/doctor-service'
+    ],
+    [
+        name: 'appointment-service',
+        context: 'backend/appointment-service',
+        ecr: 'healthcare/appointment-service'
+    ],
+    [
+        name: 'billing-service',
+        context: 'backend/billing-service',
+        ecr: 'healthcare/billing-service'
+    ],
+    [
+        name: 'notification-service',
+        context: 'backend/notification-service',
+        ecr: 'healthcare/notification-service'
+    ]
+]
+
 pipeline {
     agent any
 
@@ -53,29 +96,38 @@ pipeline {
                 }
             }
         }
-        stage('Trivy Filesystem Scan') {
+        stage('Trivy Image Scan') {
             steps {
-                sh '''
-                trivy fs \
-                --severity HIGH,CRITICAL \
-                --exit-code 0 \
-                .
-                '''
+                script {
+                    def scans = [:]
+                    services.each { svc ->
+                        scans[svc.name] = {
+                            sh """
+                            trivy image \
+                            --severity HIGH,CRITICAL \
+                            --exit-code 0 \
+                            ${svc.name}:${BUILD_NUMBER}
+                            """
+                        }
+                    }
+                    parallel scans
+                }
             }
         }
         stage('Build Docker Images') {
             steps {
                 script {
-                    sh """
-                    docker build -t healthcare/frontend:${BUILD_NUMBER} frontend
-                    docker build -t healthcare/api-gateway:${BUILD_NUMBER} backend/api-gateway
-                    docker build -t healthcare/auth-service:${BUILD_NUMBER} backend/auth-service
-                    docker build -t healthcare/patient-service:${BUILD_NUMBER} backend/patient-service
-                    docker build -t healthcare/doctor-service:${BUILD_NUMBER} backend/doctor-service
-                    docker build -t healthcare/appointment-service:${BUILD_NUMBER} backend/appointment-service
-                    docker build -t healthcare/billing-service:${BUILD_NUMBER} backend/billing-service
-                    docker build -t healthcare/notification-service:${BUILD_NUMBER} backend/notification-service
-                    """
+                    def builds = [:]
+                    services.each { svc ->
+                        builds[svc.name] = {
+                            sh """
+                            docker build \
+                            -t ${svc.name}:${BUILD_NUMBER} \
+                            ${svc.context}
+                            """
+                        }
+                    }
+                    parallel builds
                 }
             }
         }
@@ -91,60 +143,124 @@ pipeline {
         }
         stage('Tag Docker Images') {
             steps {
-                sh '''
-                docker tag healthcare/frontend:${BUILD_NUMBER} \
-                ${ECR}/healthcare/frontend:${BUILD_NUMBER}
-
-                docker tag healthcare/api-gateway:${BUILD_NUMBER} \
-                ${ECR}/healthcare/api-gateway:${BUILD_NUMBER}
-
-                docker tag healthcare/auth-service:${BUILD_NUMBER} \
-                ${ECR}/healthcare/auth-service:${BUILD_NUMBER}
-
-                docker tag healthcare/patient-service:${BUILD_NUMBER} \
-                ${ECR}/healthcare/patient-service:${BUILD_NUMBER}
-
-                docker tag healthcare/doctor-service:${BUILD_NUMBER} \
-                ${ECR}/healthcare/doctor-service:${BUILD_NUMBER}
-
-                docker tag healthcare/appointment-service:${BUILD_NUMBER} \
-                ${ECR}/healthcare/appointment-service:${BUILD_NUMBER}
-
-                docker tag healthcare/billing-service:${BUILD_NUMBER} \
-                ${ECR}/healthcare/billing-service:${BUILD_NUMBER}
-
-                docker tag healthcare/notification-service:${BUILD_NUMBER} \
-                ${ECR}/healthcare/notification-service:${BUILD_NUMBER}
-                '''
+                script {
+                    services.each { svc ->
+                        sh """
+                        docker tag \
+                        ${svc.name}:${BUILD_NUMBER} \
+                        ${ECR}/${svc.ecr}:${BUILD_NUMBER}
+                        """
+                    }
+                }
             }
         }
         stage('Push Images to Amazon ECR') {
             steps {
-                sh '''
-                docker push ${ECR}/healthcare/frontend:${BUILD_NUMBER}
-
-                docker push ${ECR}/healthcare/api-gateway:${BUILD_NUMBER}
-
-                docker push ${ECR}/healthcare/auth-service:${BUILD_NUMBER}
-
-                docker push ${ECR}/healthcare/patient-service:${BUILD_NUMBER}
-
-                docker push ${ECR}/healthcare/doctor-service:${BUILD_NUMBER}
-
-                docker push ${ECR}/healthcare/appointment-service:${BUILD_NUMBER}
-
-                docker push ${ECR}/healthcare/billing-service:${BUILD_NUMBER}
-
-                docker push ${ECR}/healthcare/notification-service:${BUILD_NUMBER}
-                '''
+                script {
+                    services.each { svc ->
+                        sh """
+                        docker push ${ECR}/${svc.ecr}:${BUILD_NUMBER}
+                        """
+                    }
+                }
             }
         }
+        stage('Clone GitOps Repository') {
+            steps {
+                dir('gitops') {
+                    git branch: 'main',
+                        credentialsId: 'gitops-github',
+                        url: 'https://github.com/madhu151312/healthcare-gitops.git'
+                }
+            }
+        }
+        stage('Update GitOps Manifests') {
+            steps {
+                dir('gitops') {
+                    script {
+                        services.each { svc ->
+                            sh """
+                            sed -Ei 's|(image: .*${svc.ecr}:).*|\\1${BUILD_NUMBER}|' \
+                            kubernetes/**/deployment.yaml
+                            """
+                        }
+                    }
+                }
+            }
+        }
+        stage('Push GitOps Changes') {
+            steps {
+                dir('gitops') {
+
+                    withCredentials([
+                        usernamePassword(
+                            credentialsId: 'gitops-github',
+                            usernameVariable: 'GIT_USER',
+                            passwordVariable: 'GIT_TOKEN'
+                        )
+                    ]) {
+
+                        sh """
+                        git config user.email "jenkins@healthcare.com"
+                        git config user.name "Jenkins"
+
+                        git add .
+
+                        git commit -m "Deploy Build ${BUILD_NUMBER}" || true
+
+                        git push https://${GIT_USER}:${GIT_TOKEN}@github.com/madhu151312/healthcare-gitops.git HEAD:main
+                        """
+                    }
+                }
+            }
+        }
+        stage('Wait For ArgoCD Sync') {
+            steps {
+                sleep(time: 70, unit: 'SECONDS')
+            }
+        }
+        stage('Verify Rollout') {
+            steps {
+                script {
+                    services.findAll { it.name != 'frontend' }.each { svc ->
+
+                        def deployment = svc.name
+                                .replace("-service","")
+                                .replace("api-gateway","gateway")
+
+                        sh """
+                        kubectl rollout status deployment/${deployment} \
+                        -n healthcare \
+                        --timeout=180s
+                        """
+                    }
+
+                    sh """
+                    kubectl rollout status deployment/frontend \
+                    -n healthcare \
+                    --timeout=180s
+                    """
+                }
+            }
+        }
+
     }
     
     
     post {
-        always {
-            cleanWs()
+        success {
+            slackSend(
+                channel: '#deployments',
+                color: 'good',
+                message: "✅ Build #${BUILD_NUMBER} deployed successfully"
+            )
+        }
+        failure {
+            slackSend(
+                channel: '#deployments',
+                color: 'danger',
+                message: "❌ Build #${BUILD_NUMBER} failed"
+            )
         }
     }
 }
