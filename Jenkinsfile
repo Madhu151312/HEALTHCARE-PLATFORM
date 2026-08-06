@@ -150,7 +150,8 @@ pipeline {
                     services.each { svc ->
                         sh """
                         docker tag \
-                        ${svc.name}:${env.BUILD_NUMBER} \
+                        ${ECR}/${svc.ecr}:${env.BUILD_NUMBER} \
+                        
                         ${ECR}/${svc.ecr}:${env.BUILD_NUMBER}
                         """
                     }
