@@ -151,7 +151,6 @@ pipeline {
                         sh """
                         docker tag \
                         ${ECR}/${svc.ecr}:${env.BUILD_NUMBER} \
-                        
                         ${ECR}/${svc.ecr}:${env.BUILD_NUMBER}
                         """
                     }
