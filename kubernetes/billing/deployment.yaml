@@ -28,7 +28,7 @@ spec:
     spec:
       containers:
         - name: billing
-          image: 797111435113.dkr.ecr.ap-south-1.amazonaws.com/healthcare/billing-service:v7
+          image: 797111435113.dkr.ecr.ap-south-1.amazonaws.com/healthcare/billing-service:${BUILD_NUMBER}
           imagePullPolicy: Always
           ports:
             - name: http
