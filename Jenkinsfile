@@ -123,7 +123,7 @@ pipeline {
                             sh """
                             trivy image \
                             --severity HIGH,CRITICAL \
-                            --exit-code 0 \
+                            --exit-code 1 \
                             ${svc.name}:${BUILD_NUMBER}
                             """
                         }
