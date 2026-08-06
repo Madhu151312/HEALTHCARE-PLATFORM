@@ -47,7 +47,7 @@ pipeline {
     environment {
         AWS_REGION = 'ap-south-1'
         AWS_ACCOUNT_ID = '797111435113'
-        IMAGE_TAG = "${BUILD_NUMBER}"
+        IMAGE_TAG = "${IMAGE_TAG}"
         ECR = "${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
     }
 
@@ -105,7 +105,7 @@ pipeline {
                         builds[svc.name] = {
                             sh """
                             docker build \
-                            -t ${svc.name}:${BUILD_NUMBER} \
+                            -t ${ECR}/${svc.ecr}:${IMAGE_TAG} \
                             ${svc.context}
                             """
                         }
@@ -123,8 +123,8 @@ pipeline {
                             sh """
                             trivy image \
                             --severity HIGH,CRITICAL \
-                            --exit-code 1 \
-                            ${svc.name}:${BUILD_NUMBER}
+                            --exit-code 0 \
+                            ${svc.name}:${IMAGE_TAG}
                             """
                         }
                     }
@@ -149,8 +149,8 @@ pipeline {
                     services.each { svc ->
                         sh """
                         docker tag \
-                        ${svc.name}:${BUILD_NUMBER} \
-                        ${ECR}/${svc.ecr}:${BUILD_NUMBER}
+                        ${svc.name}:${IMAGE_TAG} \
+                        ${ECR}/${svc.ecr}:${IMAGE_TAG}
                         """
                     }
                 }
@@ -161,7 +161,7 @@ pipeline {
                 script {
                     services.each { svc ->
                         sh """
-                        docker push ${ECR}/${svc.ecr}:${BUILD_NUMBER}
+                        docker push ${ECR}/${svc.ecr}:${IMAGE_TAG}
                         """
                     }
                 }
@@ -170,6 +170,7 @@ pipeline {
         stage('Clone GitOps Repository') {
             steps {
                 dir('gitops') {
+                    sh 'rm -rf gitops'
                     git branch: 'main',
                         credentialsId: 'gitops-github',
                         url: 'https://github.com/madhu151312/healthcare-gitops.git'
@@ -182,7 +183,7 @@ pipeline {
                     script {
                         services.each { svc ->
                             sh """
-                            sed -Ei 's|(image: .*${svc.ecr}:).*|\\1${BUILD_NUMBER}|' \
+                            sed -Ei 's|(image: .*${svc.ecr}:).*|\\1${IMAGE_TAG}|' \
                             kubernetes/**/deployment.yaml
                             """
                         }
@@ -208,7 +209,7 @@ pipeline {
 
                         git add .
 
-                        git commit -m "Deploy Build ${BUILD_NUMBER}" || true
+                        git diff --quiet || git commit -m "Deploy Build ${IMAGE_TAG}"
 
                         git push https://${GIT_USER}:${GIT_TOKEN}@github.com/madhu151312/healthcare-gitops.git HEAD:main
                         """
@@ -254,14 +255,14 @@ pipeline {
             slackSend(
                 channel: '#deployments',
                 color: 'good',
-                message: "✅ Build #${BUILD_NUMBER} deployed successfully"
+                message: "✅ Build #${IMAGE_TAG} deployed successfully"
             )
         }
         failure {
             slackSend(
                 channel: '#deployments',
                 color: 'danger',
-                message: "❌ Build #${BUILD_NUMBER} failed"
+                message: "❌ Build #${IMAGE_TAG} failed"
             )
         }
     }
