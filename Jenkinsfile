@@ -47,7 +47,7 @@ pipeline {
     environment {
         AWS_REGION = 'ap-south-1'
         AWS_ACCOUNT_ID = '797111435113'
-        IMAGE_TAG = "${IMAGE_TAG}"
+        
         ECR = "${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
     }
 
@@ -105,7 +105,7 @@ pipeline {
                         builds[svc.name] = {
                             sh """
                             docker build \
-                            -t ${ECR}/${svc.ecr}:${IMAGE_TAG} \
+                            -t ${ECR}/${svc.ecr}:${env.BUILD_NUMBER} \
                             ${svc.context}
                             """
                         }
@@ -117,6 +117,7 @@ pipeline {
         stage('Trivy Image Scan') {
             steps {
                 script {
+                    env.IMAGE_TAG = env.BUILD_NUMBER
                     def scans = [:]
                     services.each { svc ->
                         scans[svc.name] = {
@@ -124,7 +125,7 @@ pipeline {
                             trivy image \
                             --severity HIGH,CRITICAL \
                             --exit-code 0 \
-                            ${svc.name}:${IMAGE_TAG}
+                            ${ECR}/${svc.ecr}:${env.BUILD_NUMBER}
                             """
                         }
                     }
@@ -149,8 +150,8 @@ pipeline {
                     services.each { svc ->
                         sh """
                         docker tag \
-                        ${svc.name}:${IMAGE_TAG} \
-                        ${ECR}/${svc.ecr}:${IMAGE_TAG}
+                        ${svc.name}:${env.BUILD_NUMBER} \
+                        ${ECR}/${svc.ecr}:${env.BUILD_NUMBER}
                         """
                     }
                 }
@@ -161,7 +162,7 @@ pipeline {
                 script {
                     services.each { svc ->
                         sh """
-                        docker push ${ECR}/${svc.ecr}:${IMAGE_TAG}
+                        docker push ${ECR}/${svc.ecr}:${env.BUILD_NUMBER}
                         """
                     }
                 }
@@ -183,7 +184,7 @@ pipeline {
                     script {
                         services.each { svc ->
                             sh """
-                            sed -Ei 's|(image: .*${svc.ecr}:).*|\\1${IMAGE_TAG}|' \
+                            sed -Ei 's|(image: .*${svc.ecr}:).*|\\1${env.BUILD_NUMBER}|' \
                             kubernetes/**/deployment.yaml
                             """
                         }
@@ -209,7 +210,7 @@ pipeline {
 
                         git add .
 
-                        git diff --quiet || git commit -m "Deploy Build ${IMAGE_TAG}"
+                        git diff --quiet || git commit -m "Deploy Build ${env.BUILD_NUMBER}"
 
                         git push https://${GIT_USER}:${GIT_TOKEN}@github.com/madhu151312/healthcare-gitops.git HEAD:main
                         """
@@ -255,14 +256,14 @@ pipeline {
             slackSend(
                 channel: '#deployments',
                 color: 'good',
-                message: "✅ Build #${IMAGE_TAG} deployed successfully"
+                message: "✅ Build #${env.BUILD_NUMBER} deployed successfully"
             )
         }
         failure {
             slackSend(
                 channel: '#deployments',
                 color: 'danger',
-                message: "❌ Build #${IMAGE_TAG} failed"
+                message: "❌ Build #${env.BUILD_NUMBER} failed"
             )
         }
     }
