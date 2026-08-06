@@ -183,10 +183,21 @@ pipeline {
                 dir('gitops') {
                     script {
                         services.each { svc ->
+
+                            def folder = svc.name
+                                    .replace("api-gateway","gateway")
+                                    .replace("-service","")
+
                             sh """
-                            sed -Ei 's|(image: .*${svc.ecr}:).*|\\1${env.BUILD_NUMBER}|' \
-                            kubernetes/**/deployment.yaml
+                            sed -i 's|${svc.ecr}:.*|${svc.ecr}:${env.BUILD_NUMBER}|' \
+                            kubernetes/${folder}/deployment.yaml
                             """
+
+                            sh "grep image kubernetes/${folder}/deployment.yaml"
+                            sh '''
+                                git diff
+                                git status
+                            '''
                         }
                     }
                 }
