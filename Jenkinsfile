@@ -193,16 +193,25 @@ pipeline {
                         services.each { svc ->
 
                             sh """
-                                IMAGE="${ECR}/${svc.ecr}:${env.BUILD_NUMBER}"
+
+                                export IMAGE="${ECR}/${svc.ecr}:${env.BUILD_NUMBER}"
 
                                 if [ -f kubernetes/${svc.folder}/deployment.yaml ]; then
-                                    yq -i '.spec.template.spec.containers[0].image = env(IMAGE)' \
+                                    yq -i '.spec.template.spec.containers[0].image = "${ECR}/${svc.ecr}:${env.BUILD_NUMBER}"' \
                                     kubernetes/${svc.folder}/deployment.yaml
                                 fi
 
                                 if [ -f kubernetes/${svc.folder}/rollout.yaml ]; then
-                                    yq -i '.spec.template.spec.containers[0].image = env(IMAGE)' \
+                                    yq -i '.spec.template.spec.containers[0].image = "${ECR}/${svc.ecr}:${env.BUILD_NUMBER}"' \
                                     kubernetes/${svc.folder}/rollout.yaml
+                                fi
+                            """
+
+                            sh """
+                                cat kubernetes/${svc.folder}/deployment.yaml | grep image
+
+                                if [ -f kubernetes/${svc.folder}/rollout.yaml ]; then
+                                    cat kubernetes/${svc.folder}/rollout.yaml | grep image
                                 fi
                             """
                         }
