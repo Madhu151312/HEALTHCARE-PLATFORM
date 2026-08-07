@@ -192,10 +192,8 @@ pipeline {
                     script {
                         services.each { svc ->
                             sh """
-                            yq -i '
-                            .spec.template.spec.containers[0].image =
-                            "${ECR}/${svc.ecr}:${env.BUILD_NUMBER}"
-                            ' kubernetes/${svc.folder}/deployment.yaml
+                            yq -i '.spec.template.spec.containers[0].image = "${ECR}/${svc.ecr}:${env.BUILD_NUMBER}"' \
+                            kubernetes/${svc.folder}/deployment.yaml
                             """
                         }
                     }
