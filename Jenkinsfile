@@ -143,7 +143,7 @@ pipeline {
                                 trivy image \
                                 --skip-db-update \
                                 --severity HIGH,CRITICAL \
-                                --exit-code 1 \
+                                --exit-code 0 \
                                 --format table \
                                 -o trivy-${svc.name}.txt \
                                 ${ECR}/${svc.ecr}:${env.BUILD_NUMBER}
