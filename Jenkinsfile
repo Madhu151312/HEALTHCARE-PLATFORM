@@ -122,6 +122,16 @@ pipeline {
                 }
             }
         }
+        stage('Update Trivy DB') {
+            steps {
+                sh '''
+                rm -rf ~/.cache/trivy
+
+                trivy image \
+                --download-db-only
+                '''
+            }
+        }
         stage('Trivy Image Scan') {
             steps {
                 script {
@@ -130,10 +140,11 @@ pipeline {
                     services.each { svc ->
                         scans[svc.name] = {
                             sh """
-                            trivy image \
-                            --severity HIGH,CRITICAL \
-                            --exit-code 0 \
-                            ${ECR}/${svc.ecr}:${env.BUILD_NUMBER}
+                                trivy image \
+                                --skip-db-update \
+                                --severity HIGH,CRITICAL \
+                                --exit-code 0 \
+                                ${ECR}/${svc.ecr}:${env.BUILD_NUMBER}
                             """
                         }
                     }
@@ -152,6 +163,7 @@ pipeline {
                 '''
             }
         }
+        
         stage('Tag Docker Images') {
             steps {
                 script {
