@@ -143,7 +143,9 @@ pipeline {
                                 trivy image \
                                 --skip-db-update \
                                 --severity HIGH,CRITICAL \
-                                --exit-code 0 \
+                                --exit-code 1 \
+                                --format table \
+                                -o trivy-${svc.name}.txt \
                                 ${ECR}/${svc.ecr}:${env.BUILD_NUMBER}
                             """
                         }
@@ -295,6 +297,10 @@ pipeline {
     
     
     post {
+        always {
+            archiveArtifacts artifacts: 'trivy-*.*', fingerprint: true
+        }
+
         success {
             slackSend(
                 channel: '#deployments',
