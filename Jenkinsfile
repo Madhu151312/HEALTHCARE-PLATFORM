@@ -190,7 +190,7 @@ pipeline {
             steps {
                 dir('gitops') {
                     script {
-                        def services = [
+                        def service = [
                             [dir: "frontend", image: "frontend"],
                             [dir: "gateway", image: "api-gateway"],
                             [dir: "auth", image: "auth-service"],
@@ -201,7 +201,7 @@ pipeline {
                             [dir: "notification", image: "notification-service"]
                         ]
 
-                        services.each { svc ->
+                        service.each { svc ->
                             sh """
                             export IMAGE="797111435113.dkr.ecr.ap-south-1.amazonaws.com/healthcare/${svc.image}:${env.BUILD_NUMBER}"
 
