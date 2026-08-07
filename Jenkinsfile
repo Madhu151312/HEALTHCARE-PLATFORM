@@ -135,22 +135,17 @@ pipeline {
         stage('Trivy Image Scan') {
             steps {
                 script {
-                    env.IMAGE_TAG = env.BUILD_NUMBER
-                    def scans = [:]
                     services.each { svc ->
-                        scans[svc.name] = {
-                            sh """
-                                trivy image \
-                                --skip-db-update \
-                                --severity HIGH,CRITICAL \
-                                --exit-code 0 \
-                                --format table \
-                                -o trivy-${svc.name}.txt \
-                                ${ECR}/${svc.ecr}:${env.BUILD_NUMBER}
-                            """
-                        }
+                        sh """
+                        trivy image \
+                        --skip-db-update \
+                        --severity HIGH,CRITICAL \
+                        --exit-code 0 \
+                        --format table \
+                        -o trivy-${svc.name}.txt \
+                        ${ECR}/${svc.ecr}:${env.BUILD_NUMBER}
+                        """
                     }
-                    parallel scans
                 }
             }
         }
