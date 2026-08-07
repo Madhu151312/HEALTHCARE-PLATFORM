@@ -160,20 +160,6 @@ pipeline {
                 '''
             }
         }
-        
-        stage('Tag Docker Images') {
-            steps {
-                script {
-                    services.each { svc ->
-                        sh """
-                        docker tag \
-                        ${ECR}/${svc.ecr}:${env.BUILD_NUMBER} \
-                        ${ECR}/${svc.ecr}:${env.BUILD_NUMBER}
-                        """
-                    }
-                }
-            }
-        }
         stage('Push Images to Amazon ECR') {
             steps {
                 script {
