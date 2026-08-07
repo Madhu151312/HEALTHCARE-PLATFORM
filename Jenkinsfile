@@ -2,41 +2,49 @@ def services = [
     [
         name: 'frontend',
         context: 'frontend',
+        folder:'frontend',
         ecr: 'healthcare/frontend'
     ],
     [
         name: 'api-gateway',
         context: 'backend/api-gateway',
+        folder:'gateway',
         ecr: 'healthcare/api-gateway'
     ],
     [
         name: 'auth-service',
         context: 'backend/auth-service',
+        folder:'auth',
         ecr: 'healthcare/auth-service'
     ],
     [
         name: 'patient-service',
         context: 'backend/patient-service',
+        folder:'patient',
         ecr: 'healthcare/patient-service'
     ],
     [
         name: 'doctor-service',
         context: 'backend/doctor-service',
+        folder:'doctor',
         ecr: 'healthcare/doctor-service'
     ],
     [
         name: 'appointment-service',
         context: 'backend/appointment-service',
+        folder:'appointment',
         ecr: 'healthcare/appointment-service'
     ],
     [
         name: 'billing-service',
         context: 'backend/billing-service',
+        folder:'billing',
         ecr: 'healthcare/billing-service'
     ],
     [
         name: 'notification-service',
         context: 'backend/notification-service',
+        folder:'notification',
         ecr: 'healthcare/notification-service'
     ]
 ]
@@ -183,30 +191,25 @@ pipeline {
                 dir('gitops') {
                     script {
                         services.each { svc ->
-
-                            def folder = svc.name
-                                    .replace("api-gateway","gateway")
-                                    .replace("-service","")
-
                             sh """
-                            sed -i 's|${svc.ecr}:.*|${svc.ecr}:${env.BUILD_NUMBER}|' \
-                            kubernetes/${folder}/deployment.yaml
+                            yq -i '
+                            .spec.template.spec.containers[0].image =
+                            "${ECR}/${svc.ecr}:${env.BUILD_NUMBER}"
+                            ' kubernetes/${svc.folder}/deployment.yaml
                             """
-
-                            sh "grep image kubernetes/${folder}/deployment.yaml"
-                            sh '''
-                                git diff
-                                git status
-                            '''
                         }
                     }
+
+                    sh '''
+                    echo "===== GIT DIFF ====="
+                    git diff
+                    '''
                 }
             }
         }
         stage('Push GitOps Changes') {
             steps {
                 dir('gitops') {
-
                     withCredentials([
                         usernamePassword(
                             credentialsId: 'gitops-github',
@@ -215,16 +218,19 @@ pipeline {
                         )
                     ]) {
 
-                        sh """
-                        git config user.email "jenkins@healthcare.com"
-                        git config user.name "Jenkins"
+                        sh '''
+                        git config user.name ${GIT_USER}
+                        git config user.email "bm271997@gmail.com"
 
                         git add .
 
-                        git diff --quiet || git commit -m "Deploy Build ${env.BUILD_NUMBER}"
-
-                        git push https://${GIT_USER}:${GIT_TOKEN}@github.com/madhu151312/healthcare-gitops.git HEAD:main
-                        """
+                        if git diff --cached --quiet; then
+                            echo "No GitOps changes."
+                        else
+                            git commit -m "Deploy Build '${BUILD_NUMBER}'"
+                            git push https://${GIT_USER}:${GIT_TOKEN}@github.com/madhu151312/healthcare-gitops.git HEAD:main
+                        fi
+                        '''
                     }
                 }
             }
