@@ -190,29 +190,28 @@ pipeline {
             steps {
                 dir('gitops') {
                     script {
+                        def services = [
+                            [dir: "frontend", image: "frontend"],
+                            [dir: "gateway", image: "api-gateway"],
+                            [dir: "auth", image: "auth-service"],
+                            [dir: "patient", image: "patient-service"],
+                            [dir: "doctor", image: "doctor-service"],
+                            [dir: "appointment", image: "appointment-service"],
+                            [dir: "billing", image: "billing-service"],
+                            [dir: "notification", image: "notification-service"]
+                        ]
+
                         services.each { svc ->
-
                             sh """
+                            export IMAGE="797111435113.dkr.ecr.ap-south-1.amazonaws.com/healthcare/${svc.image}:${env.BUILD_NUMBER}"
 
-                                export IMAGE="${ECR}/${svc.ecr}:${env.BUILD_NUMBER}"
+                            if [ -f kubernetes/${svc.dir}/deployment.yaml ]; then
+                                yq -i '.spec.template.spec.containers[0].image = strenv(IMAGE)' kubernetes/${svc.dir}/deployment.yaml
+                            fi
 
-                                if [ -f kubernetes/${svc.folder}/deployment.yaml ]; then
-                                    yq -i '.spec.template.spec.containers[0].image = "${ECR}/${svc.ecr}:${env.BUILD_NUMBER}"' \
-                                    kubernetes/${svc.folder}/deployment.yaml
-                                fi
-
-                                if [ -f kubernetes/${svc.folder}/rollout.yaml ]; then
-                                    yq -i '.spec.template.spec.containers[0].image = "${ECR}/${svc.ecr}:${env.BUILD_NUMBER}"' \
-                                    kubernetes/${svc.folder}/rollout.yaml
-                                fi
-                            """
-
-                            sh """
-                                cat kubernetes/${svc.folder}/deployment.yaml | grep image
-
-                                if [ -f kubernetes/${svc.folder}/rollout.yaml ]; then
-                                    cat kubernetes/${svc.folder}/rollout.yaml | grep image
-                                fi
+                            if [ -f kubernetes/${svc.dir}/rollout.yaml ]; then
+                                yq -i '.spec.template.spec.containers[0].image = strenv(IMAGE)' kubernetes/${svc.dir}/rollout.yaml
+                            fi
                             """
                         }
                     }
