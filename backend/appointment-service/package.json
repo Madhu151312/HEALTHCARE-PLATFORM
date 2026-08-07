@@ -1,5 +1,5 @@
 {
-  "name": "healthcare-doctor-service",
+  "name": "healthcare-appointment-service",
   "version": "1.0.0",
   "scripts": {
     "start": "node src/server.js",
