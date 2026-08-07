@@ -191,16 +191,24 @@ pipeline {
                 dir('gitops') {
                     script {
                         services.each { svc ->
+
                             sh """
-                            yq -i '.spec.template.spec.containers[0].image = "${ECR}/${svc.ecr}:${env.BUILD_NUMBER}"' \
-                            kubernetes/${svc.folder}/deployment.yaml
+                                IMAGE="${ECR}/${svc.ecr}:${env.BUILD_NUMBER}"
+
+                                if [ -f kubernetes/${svc.folder}/deployment.yaml ]; then
+                                    yq -i '.spec.template.spec.containers[0].image = env(IMAGE)' \
+                                    kubernetes/${svc.folder}/deployment.yaml
+                                fi
+
+                                if [ -f kubernetes/${svc.folder}/rollout.yaml ]; then
+                                    yq -i '.spec.template.spec.containers[0].image = env(IMAGE)' \
+                                    kubernetes/${svc.folder}/rollout.yaml
+                                fi
                             """
                         }
                     }
-
                     sh '''
-                    echo "===== GIT DIFF ====="
-                    git diff
+                        git diff
                     '''
                 }
             }
