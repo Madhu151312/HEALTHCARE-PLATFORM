@@ -28,15 +28,31 @@ async function loadAppointmentsTable() {
     appointments = await getAppointments();
 
     renderAppointments(appointments);
-
+    initializeAppointmentsTable();
     updateAppointmentCards();
     hideLoader();
   } catch (err) {
-    console.error(err);
+    console.error("Appointment API error:", err);
 
-    showToast("Unable to load appointments", "error");
+    showToast(err?.message || "Unable to load appointments", "error");
     hideLoader();
   }
+}
+
+function initializeAppointmentsTable() {
+  const table = document.querySelector("#appointmentTableData");
+
+  if (!table) {
+    console.error("Appointment table not found");
+    return;
+  }
+
+  if (typeof DataTable === "undefined") {
+    console.error("DataTables library is not loaded");
+    return;
+  }
+
+  new DataTable(table);
 }
 
 // ======================================
@@ -178,36 +194,36 @@ async function saveAppointment(e) {
 
   const id = document.getElementById("appointmentId").value;
 
+  const user = getUser();
+  const role = String(user?.role || "").toUpperCase();
+
   const appointment = {
     patient_id: Number(document.getElementById("patient_id").value),
-
     doctor_id: Number(document.getElementById("doctor_id").value),
-
     appointment_date: document.getElementById("appointment_date").value,
-
     status: document.getElementById("status").value,
-
     remarks: document.getElementById("remarks").value,
   };
+
+  if (role === "PATIENT") {
+    appointment.patient_id = user.id;
+  }
 
   try {
     if (id) {
       await updateAppointment(id, appointment);
-
       showToast("Appointment Updated");
     } else {
       await createAppointment(appointment);
-
       showToast("Appointment Booked");
     }
 
     closeModal();
-
     loadAppointmentsTable();
   } catch (err) {
-    console.error(err);
+    console.error("Appointment operation failed:", err);
 
-    showToast("Operation Failed", "error");
+    showToast(err?.message || "Operation Failed", "error");
   }
 }
 
