@@ -60,12 +60,16 @@ pipeline {
     }
 
     stages {
-        stage('Verify Branch') {
-            when {
-                branch 'main'
-            }
+        sstage('Verify Branch') {
             steps {
-                echo "Building main branch..."
+                script {
+                    echo "Branch: ${env.BRANCH_NAME}"
+                    if (env.BRANCH_NAME != 'main') {
+                        error("❌ Pipeline stopped. Only main branch is allowed.")
+                        exit 1
+                    }
+                    echo "✅ Main branch confirmed. Starting deployment pipeline."
+                }
             }
         }
         stage('Checkout') {

@@ -1,17 +1,37 @@
 // ======================================
 // Billing Module
 // ======================================
-new DataTable("#patientTable");
+
 protectPage();
 
 let bills = [];
 
+const currentUser = getUser();
+const currentRole = String(currentUser?.role || "").toUpperCase();
+
+const canManageBills = currentRole === "ADMIN" || currentRole === "DOCTOR";
+
+// ======================================
+// Init
+// ======================================
+
 document.addEventListener("DOMContentLoaded", () => {
   loadBillsTable();
 
-  document.getElementById("logoutBtn").addEventListener("click", logout);
+  document.getElementById("logoutBtn")?.addEventListener("click", logout);
 
-  document.getElementById("billForm").addEventListener("submit", saveBill);
+  const billForm = document.getElementById("billForm");
+
+  if (canManageBills && billForm) {
+    billForm.addEventListener("submit", saveBill);
+  }
+
+  // Hide Create Bill button for PATIENT
+  const createBillBtn = document.getElementById("createBillBtn");
+
+  if (createBillBtn && !canManageBills) {
+    createBillBtn.style.display = "none";
+  }
 });
 
 // ======================================
@@ -24,9 +44,9 @@ async function loadBillsTable() {
 
     renderBills(bills);
   } catch (err) {
-    console.error(err);
+    console.error("Unable to load bills:", err);
 
-    showToast("Unable to load bills", "error");
+    showToast(err?.message || "Unable to load bills", "error");
   }
 }
 
@@ -37,74 +57,73 @@ async function loadBillsTable() {
 function renderBills(data) {
   const table = document.getElementById("billTable");
 
-  if (data.length === 0) {
+  if (!table) {
+    console.error("billTable not found");
+
+    return;
+  }
+
+  if (!data || data.length === 0) {
     table.innerHTML = `
-
-        <tr>
-
-            <td colspan="7">
-
-                No Bills Found
-
-            </td>
-
-        </tr>
-
-        `;
+      <tr>
+        <td colspan="7">
+          No Bills Found
+        </td>
+      </tr>
+    `;
 
     return;
   }
 
   table.innerHTML = data
-    .map(
-      (b) => `
+    .map((b) => {
+      const actions = canManageBills
+        ? `
+        <button
+          class="btn-primary"
+          onclick="editBill(${b.id})">
+          <i class="fa-solid fa-pen"></i>
+        </button>
 
-<tr>
+        <button
+          class="btn-danger"
+          onclick="removeBill(${b.id})">
+          <i class="fa-solid fa-trash"></i>
+        </button>
+      `
+        : `
+        <span>View Only</span>
+      `;
 
-<td>${b.id}</td>
+      return `
+      <tr>
 
-<td>${b.patient_id}</td>
+        <td>${b.id}</td>
 
-<td>${b.appointment_id}</td>
+        <td>${b.patient_id}</td>
 
-<td>${currency(b.amount)}</td>
+        <td>${b.appointment_id}</td>
 
-<td>
+        <td>${currency(b.amount)}</td>
 
-<span class="badge ${statusClass(b.payment_status)}">
+        <td>
+          <span
+            class="badge ${statusClass(b.payment_status)}">
+            ${b.payment_status}
+          </span>
+        </td>
 
-${b.payment_status}
+        <td>
+          ${b.payment_method || "-"}
+        </td>
 
-</span>
+        <td>
+          ${actions}
+        </td>
 
-</td>
-
-<td>${b.payment_method}</td>
-
-<td>
-
-<button
-class="btn-primary"
-onclick="editBill(${b.id})">
-
-<i class="fa-solid fa-pen"></i>
-
-</button>
-
-<button
-class="btn-danger"
-onclick="removeBill(${b.id})">
-
-<i class="fa-solid fa-trash"></i>
-
-</button>
-
-</td>
-
-</tr>
-
-`,
-    )
+      </tr>
+    `;
+    })
     .join("");
 }
 
@@ -113,11 +132,21 @@ onclick="removeBill(${b.id})">
 // ======================================
 
 function openModal() {
-  document.getElementById("billForm").reset();
+  if (!canManageBills) {
+    showToast("Only Admin or Doctor can create bills", "error");
+
+    return;
+  }
+
+  const form = document.getElementById("billForm");
+
+  if (form) {
+    form.reset();
+  }
 
   document.getElementById("billId").value = "";
 
-  document.getElementById("modalTitle").innerHTML = "Create Bill";
+  document.getElementById("modalTitle").innerText = "Create Bill";
 
   document.getElementById("billModal").style.display = "flex";
 }
@@ -132,6 +161,12 @@ function closeModal() {
 
 async function saveBill(e) {
   e.preventDefault();
+
+  if (!canManageBills) {
+    showToast("Only Admin or Doctor can manage bills", "error");
+
+    return;
+  }
 
   const id = document.getElementById("billId").value;
 
@@ -160,11 +195,11 @@ async function saveBill(e) {
 
     closeModal();
 
-    loadBillsTable();
+    await loadBillsTable();
   } catch (err) {
-    console.error(err);
+    console.error("Bill operation failed:", err);
 
-    showToast("Operation Failed", "error");
+    showToast(err?.message || "Operation Failed", "error");
   }
 }
 
@@ -173,23 +208,33 @@ async function saveBill(e) {
 // ======================================
 
 function editBill(id) {
-  const b = bills.find((x) => x.id == id);
+  if (!canManageBills) {
+    showToast("Only Admin or Doctor can edit bills", "error");
 
-  if (!b) return;
+    return;
+  }
 
-  document.getElementById("billId").value = b.id;
+  const bill = bills.find((x) => x.id == id);
 
-  document.getElementById("patient_id").value = b.patient_id;
+  if (!bill) {
+    showToast("Bill not found", "error");
 
-  document.getElementById("appointment_id").value = b.appointment_id;
+    return;
+  }
 
-  document.getElementById("amount").value = b.amount;
+  document.getElementById("billId").value = bill.id;
 
-  document.getElementById("payment_status").value = b.payment_status;
+  document.getElementById("patient_id").value = bill.patient_id;
 
-  document.getElementById("payment_method").value = b.payment_method;
+  document.getElementById("appointment_id").value = bill.appointment_id;
 
-  document.getElementById("modalTitle").innerHTML = "Update Bill";
+  document.getElementById("amount").value = bill.amount;
+
+  document.getElementById("payment_status").value = bill.payment_status;
+
+  document.getElementById("payment_method").value = bill.payment_method;
+
+  document.getElementById("modalTitle").innerText = "Update Bill";
 
   document.getElementById("billModal").style.display = "flex";
 }
@@ -199,18 +244,26 @@ function editBill(id) {
 // ======================================
 
 async function removeBill(id) {
-  if (!confirm("Delete Bill?")) return;
+  if (!canManageBills) {
+    showToast("Only Admin or Doctor can delete bills", "error");
+
+    return;
+  }
+
+  if (!confirm("Delete Bill?")) {
+    return;
+  }
 
   try {
     await deleteBill(id);
 
     showToast("Bill Deleted");
 
-    loadBillsTable();
+    await loadBillsTable();
   } catch (err) {
-    console.error(err);
+    console.error("Delete failed:", err);
 
-    showToast("Delete Failed", "error");
+    showToast(err?.message || "Delete Failed", "error");
   }
 }
 
@@ -219,24 +272,14 @@ async function removeBill(id) {
 // ======================================
 
 function filterBills() {
-  const search = document
-
-    .getElementById("search")
-
-    .value.toLowerCase();
+  const search = document.getElementById("search").value.toLowerCase();
 
   const filtered = bills.filter(
     (b) =>
       String(b.patient_id).includes(search) ||
       String(b.appointment_id).includes(search) ||
-      String(b.payment_status)
-        .toLowerCase()
-
-        .includes(search) ||
-      String(b.payment_method)
-        .toLowerCase()
-
-        .includes(search),
+      String(b.payment_status).toLowerCase().includes(search) ||
+      String(b.payment_method).toLowerCase().includes(search),
   );
 
   renderBills(filtered);
