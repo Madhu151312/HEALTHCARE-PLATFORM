@@ -60,7 +60,7 @@ pipeline {
     }
 
     stages {
-        sstage('Verify Branch') {
+        stage('Verify Branch') {
             steps {
                 script {
                     echo "Branch: ${env.BRANCH_NAME}"
