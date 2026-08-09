@@ -62,14 +62,15 @@ pipeline {
     stages {
         stage('Verify Branch') {
             steps {
-                script {
-                    echo "Branch: ${env.BRANCH_NAME}"
-                    if (env.BRANCH_NAME != 'main') {
-                        error("❌ Pipeline stopped. Only main branch is allowed.")
+                sh '''
+                    BRANCH=$(git rev-parse --abbrev-ref HEAD)
+                    echo "Building branch: $BRANCH"
+
+                    if [ "$BRANCH" != "main" ]; then
+                        echo "ERROR: Only main branch is allowed"
                         exit 1
-                    }
-                    echo "✅ Main branch confirmed. Starting deployment pipeline."
-                }
+                    fi
+                '''
             }
         }
         stage('Checkout') {
