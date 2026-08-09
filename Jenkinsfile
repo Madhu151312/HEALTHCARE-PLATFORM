@@ -64,6 +64,7 @@ pipeline {
         stage('Checkout') {
             steps {
                 checkout scm
+                echo scm
             }
         }
         stage('Verify Tools') {
