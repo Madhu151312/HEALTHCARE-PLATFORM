@@ -66,16 +66,22 @@ pipeline {
                 checkout scm
             }
         }
+
         stage('Verify Branch') {
             steps {
                 script {
-                    echo "branch"
-                    echo "Current branch: ${env.BRANCH_NAME}"
-                    if (env.BRANCH_NAME != 'main') {
-                        error("❌ Pipeline stopped. Only main branch is allowed.")
-                        exit 1
+                    def currentBranch = sh(
+                        script: 'git symbolic-ref --short HEAD || git rev-parse --abbrev-ref HEAD',
+                        returnStdout: true
+                    ).trim()
+
+                    echo "Current branch: ${currentBranch}"
+
+                    if (currentBranch != 'main') {
+                        error("❌ Pipeline is allowed only for main. Current branch: ${currentBranch}")
                     }
-                    echo "✅ Main branch confirmed. Starting deployment pipeline."
+
+                    echo "✅ Main branch confirmed."
                 }
             }
         }
