@@ -63,7 +63,8 @@ pipeline {
         stage('Verify Branch') {
             steps {
                 script {
-                    echo branch
+                    echo "branch"
+                    echo "Current branch: ${env.BRANCH_NAME}"
                     if (env.BRANCH_NAME != 'main') {
                         error("❌ Pipeline stopped. Only main branch is allowed.")
                         exit 1
