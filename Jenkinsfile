@@ -66,26 +66,6 @@ pipeline {
                 checkout scm
             }
         }
-
-        stage('Verify Branch') {
-            steps {
-                script {
-                    def currentBranch = sh(
-                        script: 'git symbolic-ref --short HEAD || git rev-parse --abbrev-ref HEAD',
-                        returnStdout: true
-                    ).trim()
-
-                    echo "Current branch: ${currentBranch}"
-
-                    if (currentBranch != 'main') {
-                        error("❌ Pipeline is allowed only for main. Current branch: ${currentBranch}")
-                    }
-
-                    echo "✅ Main branch confirmed."
-                }
-            }
-        }
-
         stage('Verify Tools') {
             steps {
                 sh '''
