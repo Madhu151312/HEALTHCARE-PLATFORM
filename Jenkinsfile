@@ -60,6 +60,12 @@ pipeline {
     }
 
     stages {
+        
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
         stage('Verify Branch') {
             steps {
                 script {
@@ -71,11 +77,6 @@ pipeline {
                     }
                     echo "✅ Main branch confirmed. Starting deployment pipeline."
                 }
-            }
-        }
-        stage('Checkout') {
-            steps {
-                checkout scm
             }
         }
 
